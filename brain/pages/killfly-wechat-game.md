@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-10T15:16:34"
+updated: "2026-12-10T16:23:06"
 ---
 
 <!-- compiled_truth -->
@@ -56,5 +56,11 @@ updated: "2026-12-10T15:16:34"
 - time: 2026-12-10T15:16:34
   kind: note
   summary: "触摸优化:微信多指触控(changedTouches 全量分发)、命中区外扩(苍蝇 +4px、道具 ±8、商店按钮 ±6)、道具栏适配 safeBottom;点击时在触点绘制当前苍蝇拍的挥拍动画(电蚊拍带闪电),道具按钮加按压脉冲;E2E 新增双指触控与挥拍断言"
+  source: session 2026-12-10
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-10T16:23:06
+  kind: note
+  summary: "广告与复活:js/ads.js 封装 BannerAd/激励视频/插屏(adUnitId 为空自动关闭);激励视频在结算页优先复活(+10 秒,回滚该次结算金币,每局一次),用完后金币翻倍;插屏重开时按 90 秒/每 2 次节流;横幅只在待机/商店/结算显示"
   source: session 2026-12-10
   affects: [killfly-wechat-game]
