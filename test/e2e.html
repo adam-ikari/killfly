@@ -62,8 +62,8 @@
       var h = Platform.getHeight();
       var props = KillFly.propRects();
       var best = { x: 20, y: 300, d: -1 };
-      for (var gy = 120; gy < h - 80; gy += 40) {
-        for (var gx = 20; gx < w - 20; gx += 40) {
+      for (var gy = 120; gy < h - 80; gy += 20) {
+        for (var gx = 20; gx < w - 20; gx += 20) {
           var onProp = false;
           for (var p = 0; p < props.length; p++) {
             if (gx >= props[p].x - 8 && gx <= props[p].x + props[p].w + 8 && gy >= props[p].y - 8 && gy <= props[p].y + props[p].h + 8) onProp = true;
@@ -100,24 +100,36 @@
       assert(KillFly.combo === 1, '连击 = 1');
       assert(KillFly.effects.swats.length > 0, '挥拍特效已生成');
 
+      // 拍面面积参与命中:本体 18 + 拍面 16 = 34
+      var probe = new Fly(200, 400, { size: 18, speed: 0 });
+      probe.spawnT = 1;
+      assert(probe.hitTest(200 + 30, 400, 16), '拍面半径计入命中(30px 内命中)');
+      assert(!probe.hitTest(200 + 60, 400, 16), '拍面半径之外不命中');
+
       // ---- 场景 2b:近失惊飞(苍蝇的灵敏) ----
       advance(0.05);
       for (var wt = 0; wt < 120 && !KillFly.flies.length; wt++) advance(1 / 60);
       assert(KillFly.flies.length > 0, '有可测试的苍蝇');
-      var target = KillFly.flies[0];
+
+      var target = null;
       var near = null;
-      for (var a = 0; a < 12 && !near; a++) {
-        var ang = (a / 12) * Math.PI * 2;
-        var px = target.x + Math.cos(ang) * 50;
-        var py = target.y + Math.sin(ang) * 50;
-        if (px < 20 || px > Platform.getWidth() - 20 || py < 140 || py > Platform.getHeight() - 120) continue;
-        var clear = true;
-        for (var j = 0; j < KillFly.flies.length; j++) {
-          var ddx = KillFly.flies[j].x - px;
-          var ddy = KillFly.flies[j].y - py;
-          if (Math.sqrt(ddx * ddx + ddy * ddy) < 30) { clear = false; break; }
+      for (var ti = 0; ti < KillFly.flies.length && !near; ti++) {
+        var cand = KillFly.flies[ti];
+        for (var a = 0; a < 16 && !near; a++) {
+          var ang = (a / 16) * Math.PI * 2;
+          for (var dd = 50; dd <= 70 && !near; dd += 10) {
+            var px = cand.x + Math.cos(ang) * dd;
+            var py = cand.y + Math.sin(ang) * dd;
+            if (px < 20 || px > Platform.getWidth() - 20 || py < 140 || py > Platform.getHeight() - 120) continue;
+            var clear = true;
+            for (var j = 0; j < KillFly.flies.length; j++) {
+              var ddx = KillFly.flies[j].x - px;
+              var ddy = KillFly.flies[j].y - py;
+              if (Math.sqrt(ddx * ddx + ddy * ddy) < 45) { clear = false; break; }
+            }
+            if (clear) { target = cand; near = { x: px, y: py }; }
+          }
         }
-        if (clear) near = { x: px, y: py };
       }
       assert(!!near, '找到近失点');
       if (near) {
@@ -129,7 +141,7 @@
       // ---- 场景 3:空拍断连击 ----
       advance(0.05);
       var spot = emptySpot();
-      assert(spot.d > 30, '空点距离最近苍蝇 ' + Math.round(spot.d) + 'px');
+      assert(spot.d > 45, '空点距离最近苍蝇 ' + Math.round(spot.d) + 'px');
       click(spot.x, spot.y);
       assert(KillFly.combo === 0, '空拍后连击清零');
 

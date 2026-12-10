@@ -111,10 +111,11 @@
     this.y = clamp(this.y + this.vy * dt, this.minY + 6, h - 10);
   };
 
-  // 触摸命中判定:比本体略大一圈,照顾手指;radiusMult 来自当前苍蝇拍。
-  Fly.prototype.hitTest = function (x, y, radiusMult) {
+  // 触摸命中判定:苍蝇本体半径 + 当前苍蝇拍的拍面半径。
+  Fly.prototype.hitTest = function (x, y, swatterReach) {
     if (this.dead || this.escaped) return false;
-    var r = Math.max(this.size, 24) * (0.5 + 0.5 * this.spawnT) * (radiusMult || 1) + 4;
+    var bodyR = Math.max(this.size, 18) * (0.5 + 0.5 * this.spawnT);
+    var r = bodyR + (swatterReach || 0);
     var dx = x - this.x;
     var dy = y - this.y;
     return dx * dx + dy * dy <= r * r;

@@ -28,11 +28,12 @@
   };
 
   // 拍子挥下的一瞬间:在触点画一把当前装备的苍蝇拍。
-  Effects.prototype.swat = function (x, y, color, electric) {
+  Effects.prototype.swat = function (x, y, color, electric, reach) {
     this.swats.push({
       x: x, y: y,
       color: color || '#8a5a2b',
       electric: !!electric,
+      reach: reach || 16,
       rot: (Math.random() - 0.5) * 0.8,
       life: 0.22, maxLife: 0.22
     });
@@ -216,7 +217,8 @@
       ctx.globalAlpha = Math.min(1, a * 1.6);
       ctx.translate(s.x, s.y);
       ctx.rotate(-0.7 + s.rot + t * 0.25);
-      var scale = 1.15 - t * 0.18;
+      // 拍面越大,画出来的拍子也越大,和命中范围一致。
+      var scale = (1.15 - t * 0.18) * (s.reach / 16);
       ctx.scale(scale, scale);
 
       // 柄

@@ -7,12 +7,12 @@
 
   var DURATION = 60;
 
-  // 苍蝇拍:radius 是命中半径倍率,chain 是电弧连锁半径,score 是得分倍率。
+  // 苍蝇拍:reach 是拍面半径,参与命中判定。
   var TOOLS = [
-    { id: 'classic', name: '经典苍蝇拍', price: 0, desc: '最朴素的一把', radius: 1, chain: 0, score: 1, color: '#8a5a2b' },
-    { id: 'big', name: '加大号拍', price: 150, desc: '拍面更大,更好中', radius: 1.4, chain: 0, score: 1, color: '#2f6f4f' },
-    { id: 'electric', name: '电蚊拍', price: 320, desc: '命中后电弧连锁', radius: 1, chain: 95, score: 1, color: '#2b6f9e' },
-    { id: 'golden', name: '黄金拍', price: 600, desc: '每拍双倍得分', radius: 1.15, chain: 0, score: 2, color: '#c9962a' }
+    { id: 'classic', name: '经典苍蝇拍', price: 0, desc: '最朴素的一把', reach: 16, chain: 0, score: 1, color: '#8a5a2b' },
+    { id: 'big', name: '加大号拍', price: 150, desc: '拍面更大,更好中', reach: 24, chain: 0, score: 1, color: '#2f6f4f' },
+    { id: 'electric', name: '电蚊拍', price: 320, desc: '命中后电弧连锁', reach: 16, chain: 95, score: 1, color: '#2b6f9e' },
+    { id: 'golden', name: '黄金拍', price: 600, desc: '每拍双倍得分', reach: 18, chain: 0, score: 2, color: '#c9962a' }
   ];
 
   // 局内消耗道具。
@@ -314,11 +314,11 @@
 
   Game.prototype.swat = function (x, y) {
     var tool = this.tool();
-    this.effects.swat(x, y, tool.color, tool.chain > 0);
+    this.effects.swat(x, y, tool.color, tool.chain > 0, tool.reach);
     var target = null;
 
     for (var i = this.flies.length - 1; i >= 0; i--) {
-      if (this.flies[i].hitTest(x, y, tool.radius)) {
+      if (this.flies[i].hitTest(x, y, tool.reach)) {
         target = this.flies[i];
         this.flies.splice(i, 1);
         break;
