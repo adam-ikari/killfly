@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-10T16:23:06"
+updated: "2026-12-10T21:22:34"
 ---
 
 <!-- compiled_truth -->
@@ -62,5 +62,11 @@ updated: "2026-12-10T16:23:06"
 - time: 2026-12-10T16:23:06
   kind: note
   summary: "广告与复活:js/ads.js 封装 BannerAd/激励视频/插屏(adUnitId 为空自动关闭);激励视频在结算页优先复活(+10 秒,回滚该次结算金币,每局一次),用完后金币翻倍;插屏重开时按 90 秒/每 2 次节流;横幅只在待机/商店/结算显示"
+  source: session 2026-12-10
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-10T21:22:34
+  kind: note
+  summary: "广告细节:首局结束前不出横幅;激励视频结束后 90 秒内跳过插屏;激励视频失败在结算页提示「广告加载失败,稍后再试」并可直接重试"
   source: session 2026-12-10
   affects: [killfly-wechat-game]

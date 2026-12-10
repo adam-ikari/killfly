@@ -620,21 +620,23 @@
     if (v.rewardText) {
       var rr = L.reward;
       Draw.roundRect(ctx, rr.x, rr.y, rr.w, rr.h, rr.h / 2);
-      ctx.fillStyle = '#ffe3b8';
+      ctx.fillStyle = v.rewardNotice ? 'rgba(61, 51, 37, 0.08)' : '#ffe3b8';
       ctx.fill();
 
       var rcy = rr.y + rr.h / 2;
-      ctx.beginPath();
-      ctx.moveTo(rr.x + 18, rcy - 7);
-      ctx.lineTo(rr.x + 18, rcy + 7);
-      ctx.lineTo(rr.x + 30, rcy);
-      ctx.closePath();
-      ctx.fillStyle = '#e8621d';
-      ctx.fill();
+      if (!v.rewardNotice) {
+        ctx.beginPath();
+        ctx.moveTo(rr.x + 18, rcy - 7);
+        ctx.lineTo(rr.x + 18, rcy + 7);
+        ctx.lineTo(rr.x + 30, rcy);
+        ctx.closePath();
+        ctx.fillStyle = '#e8621d';
+        ctx.fill();
+      }
 
-      ctx.fillStyle = '#b4571a';
+      ctx.fillStyle = v.rewardNotice ? 'rgba(61, 51, 37, 0.55)' : '#b4571a';
       ctx.font = Draw.font(14, 'bold');
-      ctx.fillText(v.rewardText, rr.x + rr.w / 2 + 8, rcy + 1);
+      ctx.fillText(v.rewardText, rr.x + rr.w / 2 + (v.rewardNotice ? 0 : 8), rcy + 1);
     } else if (v.rewardUsed) {
       ctx.fillStyle = 'rgba(61, 51, 37, 0.4)';
       ctx.font = Draw.font(13, 'normal');

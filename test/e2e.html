@@ -176,6 +176,14 @@
       Ads.canReward = function () { return true; };
       Ads.showReward = function (cb) { cb(true); };
 
+      // 广告失败要有提示,不能静默
+      Ads.showReward = function (cb) { cb(false); };
+      var rlFail = KillFly.overLayout();
+      click(rlFail.reward.x + 10, rlFail.reward.y + 10);
+      assert(KillFly.adNotice && KillFly.state === 'over', '广告失败有提示且不复活');
+
+      Ads.showReward = function (cb) { cb(true); };
+
       assert(KillFly.rewardText() === '看视频 · 复活 +10 秒', '激励视频优先复活');
       var coinsBeforeRevive = KillFly.coins;
       var rl = KillFly.overLayout();
@@ -249,6 +257,20 @@
       click(80, 300, 11);
       click(320, 620, 12);
       assert(KillFly.flies.length === 0, '双指同时拍中两只苍蝇');
+
+      // ---- 场景 9:横幅广告的展示时机 ----
+      var savedShowBanner = Ads.showBanner;
+      var bannerCalls = 0;
+      Ads.showBanner = function () { bannerCalls += 1; };
+      var savedGames = KillFly.gamesPlayed;
+      KillFly.gamesPlayed = 0;
+      KillFly.showBannerIfAllowed();
+      assert(bannerCalls === 0, '首局结束前不显示横幅');
+      KillFly.gamesPlayed = 1;
+      KillFly.showBannerIfAllowed();
+      assert(bannerCalls === 1, '首局结束后显示横幅');
+      KillFly.gamesPlayed = savedGames;
+      Ads.showBanner = savedShowBanner;
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

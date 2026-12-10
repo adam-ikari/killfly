@@ -70,6 +70,7 @@
     this.slowTimer = 0;
     this.propPulse = {};
     this.toastMsg = null;
+    this.adNotice = null;
     this.shopTab = 'tools';
     this._shopGeo = null;
     this.bg = null;
@@ -78,6 +79,7 @@
 
     // ---- 存档 ----
     this.coins = Number(Platform.getStorage('killfly_coins')) || 0;
+    this.gamesPlayed = Number(Platform.getStorage('killfly_games')) || 0;
 
     var owned = Platform.getStorage('killfly_tools');
     this.ownedTools = Array.isArray(owned) ? owned.slice() : [];
@@ -93,7 +95,7 @@
     this.rewardedThisRun = false;
 
     Ads.init();
-    Ads.showBanner();
+    this.showBannerIfAllowed();
 
     this.loop = this.loop.bind(this);
     Platform.onTap(this.tap.bind(this));
@@ -116,6 +118,11 @@
 
   Game.prototype.saveProps = function () {
     Platform.setStorage('killfly_props', this.propStock);
+  };
+
+  // 新玩家先体验:首局结束前不挂横幅广告。
+  Game.prototype.showBannerIfAllowed = function () {
+    if (this.gamesPlayed >= 1) Ads.showBanner();
   };
 
   Game.prototype.tool = function () {
@@ -189,6 +196,11 @@
       if (this.toastMsg.life <= 0) this.toastMsg = null;
     }
 
+    if (this.adNotice) {
+      this.adNotice.life -= dt;
+      if (this.adNotice.life <= 0) this.adNotice = null;
+    }
+
     this.fog = Math.max(0, this.fog - dt);
 
     for (var pid in this.propPulse) {
@@ -249,6 +261,7 @@
     this.coinsEarned = 0;
     this.rewardedThisRun = false;
     this.revivedThisRun = false;
+    this.adNotice = null;
     this.fog = 0;
     this.slowTimer = 0;
     this.propPulse = {};
@@ -260,14 +273,18 @@
     this.state = 'shop';
     this._shopGeo = null;
     this.toastMsg = null;
-    Ads.showBanner();
+    this.showBannerIfAllowed();
   };
 
   Game.prototype.gameOver = function () {
     this.state = 'over';
     this.overAt = this.t;
     this.rewardedThisRun = false;
-    Ads.showBanner();
+
+    // 首局结束后才开始出横幅广告。
+    this.gamesPlayed += 1;
+    Platform.setStorage('killfly_games', this.gamesPlayed);
+    this.showBannerIfAllowed();
 
     if (this.score > this.best) {
       this.best = this.score;
@@ -304,12 +321,17 @@
 
   Game.prototype.watchReward = function () {
     var self = this;
+    this.adNotice = null;
 
     if (this.canRevive()) {
       Ads.hideBanner();
       Ads.showReward(function (ok) {
-        if (ok && !self.revivedThisRun) self.revive();
-        else Ads.showBanner();
+        if (ok && !self.revivedThisRun) {
+          self.revive();
+        } else {
+          if (!ok) self.adNotice = { text: '广告加载失败,稍后再试', life: 2 };
+          self.showBannerIfAllowed();
+        }
       });
       return;
     }
@@ -319,8 +341,13 @@
 
     Ads.hideBanner();
     Ads.showReward(function (ok) {
-      if (!ok || self.rewardedThisRun) {
-        Ads.showBanner();
+      if (!ok) {
+        self.adNotice = { text: '广告加载失败,稍后再试', life: 2 };
+        self.showBannerIfAllowed();
+        return;
+      }
+      if (self.rewardedThisRun) {
+        self.showBannerIfAllowed();
         return;
       }
 
@@ -330,7 +357,7 @@
       if (self.state === 'over') self.coinsEarned += bonus;
 
       Platform.sfx.buy();
-      Ads.showBanner();
+      self.showBannerIfAllowed();
     });
   };
 
@@ -803,7 +830,8 @@
         hits: this.hits,
         newRecord: this.newRecord,
         coinsEarned: this.coinsEarned,
-        rewardText: this.rewardText(),
+        rewardText: this.adNotice ? this.adNotice.text : this.rewardText(),
+        rewardNotice: !!this.adNotice,
         rewardUsed: this.rewardedThisRun,
         layout: this.overLayout()
       });

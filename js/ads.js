@@ -80,6 +80,8 @@
         rewarded.onClose(function (res) {
           // 老版本基础库 res 为 undefined,视为看完了。
           var ok = !res || res.isEnded !== false;
+          // 刚看过激励视频,把插屏冷却往后推,避免连着弹两个广告。
+          lastInterstitial = Date.now();
           var cb = rewardCallback;
           rewardCallback = null;
           if (cb) cb(ok);

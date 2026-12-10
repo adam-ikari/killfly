@@ -38,9 +38,9 @@
 
 广告位在 `js/ads.js` 的 `AD_UNITS` 里配置，需要先在微信公众平台开通「流量主」并创建广告位：
 
-- **横幅广告**：待机页、商店、结算页底部展示，游戏中自动隐藏。
+- **横幅广告**：首局结束后，在待机页、商店、结算页底部展示，游戏中自动隐藏。
 - **激励视频**：结算页看视频复活一次（+10 秒）；复活用过后可看视频金币 ×2。
-- **插屏广告**：重开一局时按频率展示（至少间隔 90 秒、每 2 次重开一次）。
+- **插屏广告**：重开一局时按频率展示（至少间隔 90 秒、每 2 次重开一次，刚看过激励视频时跳过）。
 
 测试号（touristappid）无法展示广告；`adUnitId` 留空时所有广告自动关闭，不影响游戏。
 
@@ -85,7 +85,7 @@ test/                冒烟测试与端到端测试
 
 - 逻辑像素坐标 + dpr 缩放，游戏代码只和 CSS 像素打交道。
 - 音效由 WebAudio 振荡器实时合成，不依赖音频文件。
-- 本地存档 key：`killfly_best`、`killfly_coins`、`killfly_tools`、`killfly_equipped`、`killfly_props`。
+- 本地存档 key：`killfly_best`、`killfly_coins`、`killfly_games`、`killfly_tools`、`killfly_equipped`、`killfly_props`。
 
 ## 验证
 
