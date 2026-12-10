@@ -9,6 +9,7 @@
 <body>
   <script src="../js/platform.js"></script>
   <script src="../js/draw.js"></script>
+  <script src="../js/ads.js"></script>
   <script src="../js/fly.js"></script>
   <script src="../js/effects.js"></script>
   <script src="../js/ui.js"></script>
@@ -168,6 +169,37 @@
       advance(0.2);
       assert(KillFly.state === 'over', '时间到自动结算');
       assert(KillFly.coins > 0, '结算获得金币 (' + KillFly.coins + ')');
+
+      // 模拟广告可用:先验证复活,再验证金币翻倍
+      var savedCanReward = Ads.canReward;
+      var savedShowReward = Ads.showReward;
+      Ads.canReward = function () { return true; };
+      Ads.showReward = function (cb) { cb(true); };
+
+      assert(KillFly.rewardText() === '看视频 · 复活 +10 秒', '激励视频优先复活');
+      var coinsBeforeRevive = KillFly.coins;
+      var rl = KillFly.overLayout();
+      click(rl.reward.x + 10, rl.reward.y + 10);
+      assert(KillFly.state === 'playing', '看广告后复活继续游戏');
+      assert(KillFly.timeLeft >= 10, '复活补 10 秒 (' + KillFly.timeLeft.toFixed(1) + 's)');
+      assert(KillFly.coins < coinsBeforeRevive, '复活回滚结算金币');
+      assert(!KillFly.canRevive(), '本局已复活过');
+
+      // 再次结束后,激励视频变为金币翻倍
+      KillFly.timeLeft = 0.05;
+      advance(0.2);
+      assert(KillFly.state === 'over', '复活后再次结算');
+      assert(KillFly.rewardText() === '看视频 · 金币 ×2', '复活用完后改为金币翻倍');
+
+      var coinsBeforeAd = KillFly.coins;
+      var earnedBeforeAd = KillFly.coinsEarned;
+      rl = KillFly.overLayout();
+      click(rl.reward.x + 10, rl.reward.y + 10);
+      assert(KillFly.coins === coinsBeforeAd + earnedBeforeAd, '看广告金币翻倍');
+      assert(!KillFly.rewardAvailable(), '每局只能领一次');
+
+      Ads.canReward = savedCanReward;
+      Ads.showReward = savedShowReward;
 
       var L = KillFly.overLayout();
       click(L.shop.x + 10, L.shop.y + 10);

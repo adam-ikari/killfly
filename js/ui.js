@@ -601,20 +601,45 @@
     // 大分数
     ctx.fillStyle = '#ff7326';
     ctx.font = Draw.font(72, 'bold');
-    ctx.fillText(String(v.score), w / 2, py + ph * 0.42);
+    ctx.fillText(String(v.score), w / 2, py + ph * 0.41);
 
     ctx.fillStyle = 'rgba(61, 51, 37, 0.55)';
     ctx.font = Draw.font(15, 'normal');
-    ctx.fillText('最高分 ' + v.best, w / 2, py + ph * 0.56);
-    ctx.fillText('本局拍中 ' + v.hits + ' 只', w / 2, py + ph * 0.63);
+    ctx.fillText('最高分 ' + v.best, w / 2, py + ph * 0.52);
+    ctx.fillText('本局拍中 ' + v.hits + ' 只', w / 2, py + ph * 0.585);
 
     // 金币奖励
     var earn = '+' + v.coinsEarned + ' 金币';
     ctx.font = Draw.font(17, 'bold');
     var ew = textWidth(ctx, earn);
     ctx.fillStyle = '#c98f0a';
-    ctx.fillText(earn, w / 2 + 6, py + ph * 0.70);
-    coin(ctx, w / 2 - ew / 2 - 4, py + ph * 0.70, 7.5);
+    ctx.fillText(earn, w / 2 + 6, py + ph * 0.65);
+    coin(ctx, w / 2 - ew / 2 - 4, py + ph * 0.65, 7.5);
+
+    // 激励视频:复活 / 金币翻倍
+    if (v.rewardText) {
+      var rr = L.reward;
+      Draw.roundRect(ctx, rr.x, rr.y, rr.w, rr.h, rr.h / 2);
+      ctx.fillStyle = '#ffe3b8';
+      ctx.fill();
+
+      var rcy = rr.y + rr.h / 2;
+      ctx.beginPath();
+      ctx.moveTo(rr.x + 18, rcy - 7);
+      ctx.lineTo(rr.x + 18, rcy + 7);
+      ctx.lineTo(rr.x + 30, rcy);
+      ctx.closePath();
+      ctx.fillStyle = '#e8621d';
+      ctx.fill();
+
+      ctx.fillStyle = '#b4571a';
+      ctx.font = Draw.font(14, 'bold');
+      ctx.fillText(v.rewardText, rr.x + rr.w / 2 + 8, rcy + 1);
+    } else if (v.rewardUsed) {
+      ctx.fillStyle = 'rgba(61, 51, 37, 0.4)';
+      ctx.font = Draw.font(13, 'normal');
+      ctx.fillText('金币已翻倍', w / 2, L.reward.y + L.reward.h / 2);
+    }
 
     // 按钮
     drawButton(ctx, L.replay, '再来一局');

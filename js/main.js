@@ -1,6 +1,7 @@
 // 游戏主循环与状态机:待机 -> 游戏中 -> 结算,另有商店。
 (function (root) {
   var Platform = root.Platform;
+  var Ads = root.Ads;
   var Fly = root.Fly;
   var Effects = root.Effects;
   var UI = root.UI;
@@ -88,6 +89,11 @@
 
     var stock = Platform.getStorage('killfly_props');
     this.propStock = (stock && typeof stock === 'object') ? stock : {};
+
+    this.rewardedThisRun = false;
+
+    Ads.init();
+    Ads.showBanner();
 
     this.loop = this.loop.bind(this);
     Platform.onTap(this.tap.bind(this));
@@ -241,21 +247,27 @@
     this.spawnTimer = 0.25;
     this.newRecord = false;
     this.coinsEarned = 0;
+    this.rewardedThisRun = false;
+    this.revivedThisRun = false;
     this.fog = 0;
     this.slowTimer = 0;
     this.propPulse = {};
     this.effects.clear();
+    Ads.hideBanner();
   };
 
   Game.prototype.openShop = function () {
     this.state = 'shop';
     this._shopGeo = null;
     this.toastMsg = null;
+    Ads.showBanner();
   };
 
   Game.prototype.gameOver = function () {
     this.state = 'over';
     this.overAt = this.t;
+    this.rewardedThisRun = false;
+    Ads.showBanner();
 
     if (this.score > this.best) {
       this.best = this.score;
@@ -268,6 +280,83 @@
     this.saveWallet();
 
     Platform.sfx.over();
+    Platform.vibrate(true);
+  };
+
+  Game.prototype.canRevive = function () {
+    return !this.revivedThisRun && Ads.canReward();
+  };
+
+  Game.prototype.canDoubleCoins = function () {
+    return !this.rewardedThisRun && Ads.canReward();
+  };
+
+  Game.prototype.rewardAvailable = function () {
+    return this.canRevive() || this.canDoubleCoins();
+  };
+
+  // 同一个激励视频按钮:能复活时优先复活,否则金币翻倍。
+  Game.prototype.rewardText = function () {
+    if (this.canRevive()) return '看视频 · 复活 +10 秒';
+    if (this.canDoubleCoins()) return '看视频 · 金币 ×2';
+    return null;
+  };
+
+  Game.prototype.watchReward = function () {
+    var self = this;
+
+    if (this.canRevive()) {
+      Ads.hideBanner();
+      Ads.showReward(function (ok) {
+        if (ok && !self.revivedThisRun) self.revive();
+        else Ads.showBanner();
+      });
+      return;
+    }
+
+    if (!this.canDoubleCoins()) return;
+    var bonus = Math.max(1, this.coinsEarned);
+
+    Ads.hideBanner();
+    Ads.showReward(function (ok) {
+      if (!ok || self.rewardedThisRun) {
+        Ads.showBanner();
+        return;
+      }
+
+      self.rewardedThisRun = true;
+      self.coins += bonus;
+      self.saveWallet();
+      if (self.state === 'over') self.coinsEarned += bonus;
+
+      Platform.sfx.buy();
+      Ads.showBanner();
+    });
+  };
+
+  // 复活:回滚这次结算发放的金币,补 10 秒继续打。每局一次。
+  Game.prototype.revive = function () {
+    this.coins = Math.max(0, this.coins - this.coinsEarned);
+    this.coinsEarned = 0;
+    this.saveWallet();
+
+    this.revivedThisRun = true;
+    this.state = 'playing';
+    this.timeLeft = Math.max(this.timeLeft, 10);
+    this.flies.length = 0;
+    this.spawnTimer = 0.8;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.comboPop = 0;
+    this.slowTimer = 0;
+    this.effects.clear();
+    Ads.hideBanner();
+
+    var w = Platform.getWidth();
+    var h = Platform.getHeight();
+    this.effects.popup(w / 2, h * 0.4, '复活!', '#d63c1e');
+
+    Platform.sfx.time();
     Platform.vibrate(true);
   };
 
@@ -285,11 +374,18 @@
 
     if (this.state === 'over') {
       var ol = this.overLayout();
+      if (this.rewardAvailable() && hitRect(ol.reward, x, y)) {
+        this.watchReward();
+        return;
+      }
       if (hitRect(ol.shop, x, y)) {
         this.openShop();
         return;
       }
-      if (this.t - this.overAt > 0.5) this.start();
+      if (this.t - this.overAt > 0.5) {
+        Ads.showInterstitial();
+        this.start();
+      }
       return;
     }
 
@@ -615,17 +711,18 @@
     var w = Platform.getWidth();
     var h = Platform.getHeight();
     var pw = Math.min(320, w - 48);
-    var ph = Math.min(400, h - 64);
+    var ph = Math.min(440, h - 56);
     var px = (w - pw) / 2;
     var py = (h - ph) / 2;
     var bw = (pw - 64 - 12) / 2;
     var bh = 54;
-    var by = py + ph - bh - 30;
+    var by = py + ph - bh - 26;
 
     return {
       panel: { x: px, y: py, w: pw, h: ph },
       replay: { x: px + 32, y: by, w: bw, h: bh },
-      shop: { x: px + 32 + bw + 12, y: by, w: bw, h: bh }
+      shop: { x: px + 32 + bw + 12, y: by, w: bw, h: bh },
+      reward: { x: px + 44, y: by - 52, w: pw - 88, h: 38 }
     };
   };
 
@@ -706,6 +803,8 @@
         hits: this.hits,
         newRecord: this.newRecord,
         coinsEarned: this.coinsEarned,
+        rewardText: this.rewardText(),
+        rewardUsed: this.rewardedThisRun,
         layout: this.overLayout()
       });
     }

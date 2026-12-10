@@ -63,7 +63,7 @@ function assert(cond, msg) {
   }
 }
 
-['js/draw.js', 'js/platform.js', 'js/fly.js', 'js/effects.js', 'js/ui.js', 'js/main.js']
+['js/draw.js', 'js/platform.js', 'js/ads.js', 'js/fly.js', 'js/effects.js', 'js/ui.js', 'js/main.js']
   .forEach(f => require(path.join(ROOT, f)));
 
 const game = global.KillFly;
