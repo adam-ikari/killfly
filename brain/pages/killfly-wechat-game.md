@@ -1,0 +1,48 @@
+---
+id: killfly-wechat-game
+title: "打苍蝇微信小游戏"
+category: project
+status: active
+tags: [game, wechat, canvas]
+created: "2026-12-09T22:46:09"
+updated: "2026-12-10T00:13:42"
+---
+
+<!-- compiled_truth -->
+微信小游戏「打苍蝇」:纯 Canvas 2D 矢量绘制,零图片/音频资源、零引擎、零构建链。
+
+- 入口:game.js(game.json + project.config.json,appid 用 touristappid 测试号)。
+- 双端运行:js/platform.js 隔离 wx 与浏览器差异,preview/index.html 可直接在浏览器试玩(本机 Linux 没有微信开发者工具)。
+- 模块通过 GameGlobal(微信)/ window(浏览器)挂载,CommonJS require 按序加载,无打包步骤。
+- 坐标用逻辑像素 + dpr 缩放;背景在离屏画布上缓存,尺寸变化才重绘。
+- 玩法:60 秒限时;每 12 秒升一级难度;连击每 3 次升一档倍率(最高 ×5);金色苍蝇 5 分。
+- 商店:4 款苍蝇拍(经典 / 加大 / 电蚊拍电弧连锁 / 黄金双倍得分)+ 3 种消耗道具(喷雾清场、沙漏 +6s、慢动作 6s)。
+- 经济与存档:金币 = 每局得分;localStorage / wx storage 保存最高分、金币、已购拍子、装备、道具库存。
+- 验证:node --check;无头冒烟测试 /tmp/opencode/killfly-smoke.js(假 Canvas + 假 wx 跑完整状态机);Chromium 无头截图核对开始页、商店、游戏中。
+
+
+## Timeline
+
+- time: 2026-12-09T22:46:09
+  kind: decision
+  summary: "Created this page: 打苍蝇微信小游戏"
+  source: session 2026-12-09
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-09T22:46:29
+  kind: decision
+  summary: "纯 Canvas 双端实现:微信小游戏 + 浏览器预览,含商店与道具"
+  source: brain update-truth
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-09T23:39:33
+  kind: note
+  summary: "测试固化到 test/:smoke.js(无头逻辑冒烟)、e2e.html + e2e.sh(无头 Chromium 用真实指针事件驱动完整玩法,28 项断言全过)"
+  source: session 2026-12-09
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-10T00:13:42
+  kind: note
+  summary: "苍蝇加惊飞反应:近失时朝反方向冲刺并进入 1.1s 警觉期(速度 ×1.8、频繁急转);开始页商店按钮移到开始按钮上方"
+  source: session 2026-12-10
+  affects: [killfly-wechat-game]

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>E2E</title>
+  <style>html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; } #result { position: fixed; left: 0; bottom: 0; z-index: 9; margin: 0; background: #fff; font: 11px monospace; }</style>
+</head>
+<body>
+  <script src="../js/platform.js"></script>
+  <script src="../js/draw.js"></script>
+  <script src="../js/fly.js"></script>
+  <script src="../js/effects.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/main.js"></script>
+  <pre id="result">RUNNING</pre>
+  <script>
+  (function () {
+    var log = [];
+    var failures = 0;
+
+    function assert(cond, msg) {
+      log.push((cond ? 'PASS ' : 'FAIL ') + msg);
+      if (!cond) failures += 1;
+    }
+
+    window.onerror = function (message) {
+      log.push('FAIL uncaught: ' + message);
+      failures += 1;
+    };
+
+    var canvas = document.querySelector('canvas');
+    function click(x, y) {
+      canvas.dispatchEvent(new PointerEvent('pointerdown', {
+        clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch'
+      }));
+    }
+
+    // 同步推进游戏:直接调用主循环里的 update/draw,时间步长固定,结果可复现。
+    // (rAF 的调度本身由微信/浏览器负责,不在本测试范围内。)
+    function advance(seconds) {
+      var frames = Math.round(seconds * 60);
+      for (var i = 0; i < frames; i++) {
+        KillFly.update(1 / 60);
+        if (i % 6 === 0) KillFly.draw();
+      }
+    }
+
+    function propRect(id) {
+      var rects = KillFly.propRects();
+      for (var i = 0; i < rects.length; i++) if (rects[i].id === id) return rects[i];
+      return null;
+    }
+
+    function clickRect(r) {
+      click(r.x + r.w / 2, r.y + r.h / 2);
+    }
+
+    // 找一个远离所有苍蝇、也不在道具按钮上的空点
+    function emptySpot() {
+      var w = Platform.getWidth();
+      var h = Platform.getHeight();
+      var props = KillFly.propRects();
+      var best = { x: 20, y: 300, d: -1 };
+      for (var gy = 120; gy < h - 80; gy += 40) {
+        for (var gx = 20; gx < w - 20; gx += 40) {
+          var onProp = false;
+          for (var p = 0; p < props.length; p++) {
+            if (gx >= props[p].x - 8 && gx <= props[p].x + props[p].w + 8 && gy >= props[p].y - 8 && gy <= props[p].y + props[p].h + 8) onProp = true;
+          }
+          if (onProp) continue;
+          var d = 1e9;
+          for (var i = 0; i < KillFly.flies.length; i++) {
+            var dx = gx - KillFly.flies[i].x;
+            var dy = gy - KillFly.flies[i].y;
+            d = Math.min(d, Math.sqrt(dx * dx + dy * dy));
+          }
+          if (d > best.d) best = { x: gx, y: gy, d: d };
+          if (d > 60) return { x: gx, y: gy, d: d };
+        }
+      }
+      return best;
+    }
+
+    try {
+      // ---- 场景 1:开局 ----
+      assert(KillFly.state === 'ready', '初始状态 ready');
+      click(195, 300);
+      assert(KillFly.state === 'playing', '点击后进入 playing');
+      advance(1.2);
+      assert(KillFly.timeLeft < 59, '倒计时在走 (' + KillFly.timeLeft.toFixed(1) + 's)');
+
+      // ---- 场景 2:拍中 ----
+      assert(KillFly.flies.length > 0, '空中有苍蝇 (' + KillFly.flies.length + ')');
+      var f = KillFly.flies[0];
+      var scoreBefore = KillFly.score;
+      click(f.x, f.y);
+      assert(KillFly.score > scoreBefore, '拍中得分 ' + scoreBefore + ' -> ' + KillFly.score);
+      assert(KillFly.hits === 1, '命中计数 = 1');
+      assert(KillFly.combo === 1, '连击 = 1');
+
+      // ---- 场景 2b:近失惊飞(苍蝇的灵敏) ----
+      advance(0.05);
+      var target = KillFly.flies[0];
+      var near = null;
+      for (var a = 0; a < 12 && !near; a++) {
+        var ang = (a / 12) * Math.PI * 2;
+        var px = target.x + Math.cos(ang) * 50;
+        var py = target.y + Math.sin(ang) * 50;
+        if (px < 20 || px > Platform.getWidth() - 20 || py < 140 || py > Platform.getHeight() - 120) continue;
+        var clear = true;
+        for (var j = 0; j < KillFly.flies.length; j++) {
+          var ddx = KillFly.flies[j].x - px;
+          var ddy = KillFly.flies[j].y - py;
+          if (Math.sqrt(ddx * ddx + ddy * ddy) < 30) { clear = false; break; }
+        }
+        if (clear) near = { x: px, y: py };
+      }
+      assert(!!near, '找到近失点');
+      if (near) {
+        click(near.x, near.y);
+        assert(target.alert >= 1.0, '近失后苍蝇惊飞(警觉 ' + target.alert.toFixed(1) + 's)');
+        assert(KillFly.combo === 0, '近失算空拍,连击清零');
+      }
+
+      // ---- 场景 3:空拍断连击 ----
+      advance(0.05);
+      var spot = emptySpot();
+      assert(spot.d > 30, '空点距离最近苍蝇 ' + Math.round(spot.d) + 'px');
+      click(spot.x, spot.y);
+      assert(KillFly.combo === 0, '空拍后连击清零');
+
+      // ---- 场景 4:道具 ----
+      KillFly.propStock.slow = 1;
+      var slowBefore = KillFly.slowTimer;
+      clickRect(propRect('slow'));
+      assert(KillFly.slowTimer > slowBefore, '慢动作生效 (' + KillFly.slowTimer.toFixed(1) + 's)');
+      assert((KillFly.propStock.slow || 0) === 0, '慢动作库存消耗');
+
+      KillFly.propStock.hourglass = 1;
+      var timeBefore = KillFly.timeLeft;
+      clickRect(propRect('hourglass'));
+      assert(KillFly.timeLeft > timeBefore, '沙漏加时 ' + timeBefore.toFixed(1) + ' -> ' + KillFly.timeLeft.toFixed(1));
+
+      advance(0.3);
+      KillFly.propStock.spray = 1;
+      clickRect(propRect('spray'));
+      assert(KillFly.flies.length === 0, '喷雾清空全场');
+      assert((KillFly.propStock.spray || 0) === 0, '喷雾库存消耗');
+
+      // ---- 场景 5:结算 ----
+      KillFly.timeLeft = 0.05;
+      advance(0.2);
+      assert(KillFly.state === 'over', '时间到自动结算');
+      assert(KillFly.coins > 0, '结算获得金币 (' + KillFly.coins + ')');
+
+      var L = KillFly.overLayout();
+      click(L.shop.x + 10, L.shop.y + 10);
+      assert(KillFly.state === 'shop', '结算页可进商店');
+
+      // ---- 场景 6:商店购买 ----
+      KillFly.coins = 1000;
+
+      var geo = KillFly.shopGeometry();
+      click(geo.rows[1].action.x + 5, geo.rows[1].action.y + 5);
+      assert(KillFly.ownedTools.indexOf('big') >= 0, '购买加大号拍');
+      assert(KillFly.equipped === 'big', '购买后自动装备');
+
+      geo = KillFly.shopGeometry();
+      click(geo.rows[2].action.x + 5, geo.rows[2].action.y + 5);
+      assert(KillFly.ownedTools.indexOf('electric') >= 0, '购买电蚊拍');
+      assert(KillFly.equipped === 'electric', '装备电蚊拍');
+
+      click(geo.tabs[1].rect.x + 5, geo.tabs[1].rect.y + 5);
+      geo = KillFly.shopGeometry();
+      var sprayBefore = KillFly.propStock.spray || 0;
+      click(geo.rows[0].action.x + 5, geo.rows[0].action.y + 5);
+      assert((KillFly.propStock.spray || 0) === sprayBefore + 1, '购买喷雾 (' + sprayBefore + ' -> ' + KillFly.propStock.spray + ')');
+
+      var saved = localStorage.getItem('killfly_tools') || '';
+      assert(saved.indexOf('electric') >= 0, '拍子写入本地存档');
+
+      click(geo.back.x + 5, geo.back.y + 5);
+      assert(KillFly.state === 'ready', '返回待机页');
+
+      // ---- 场景 7:电蚊拍连锁 ----
+      click(195, 300);
+      assert(KillFly.state === 'playing', '第二局开始');
+      KillFly.flies.length = 0;
+      KillFly.flies.push(new Fly(150, 400, { size: 18, speed: 5 }));
+      KillFly.flies.push(new Fly(190, 420, { size: 18, speed: 5 }));
+      var chainBefore = KillFly.score;
+      click(150, 400);
+      assert(KillFly.flies.length === 0, '电弧连锁清掉两只');
+      assert(KillFly.score >= chainBefore + 2, '连锁得分 ' + chainBefore + ' -> ' + KillFly.score);
+      assert(KillFly.effects.bolts.length > 0, '电弧特效已生成');
+    } catch (e) {
+      failures += 1;
+      log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));
+    }
+
+    document.getElementById('result').textContent = log.join('\n') + '\n' + (failures ? failures + ' FAILURES' : 'ALL PASS');
+    document.title = failures ? 'FAIL' : 'PASS';
+  })();
+  </script>
+</body>
+</html>

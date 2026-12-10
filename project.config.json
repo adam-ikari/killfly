@@ -1,0 +1,25 @@
+{
+  "description": "打苍蝇小游戏",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "test" },
+      { "type": "file", "value": "index.html" },
+      { "type": "folder", "value": "brain" },
+      { "type": "file", "value": "BRAIN.md" },
+      { "type": "file", "value": "README.md" },
+      { "type": "file", "value": "AGENTS.md" },
+      { "type": "file", "value": "CLAUDE.md" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true
+  },
+  "compileType": "game",
+  "libVersion": "3.4.0",
+  "appid": "touristappid",
+  "projectname": "killfly"
+}

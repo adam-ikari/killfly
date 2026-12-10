@@ -1,0 +1,208 @@
+// 平台适配层:同一份游戏代码同时跑在微信小游戏与浏览器里。
+(function (root) {
+  var isWeChat = typeof wx !== 'undefined' && typeof wx.createCanvas === 'function';
+
+  var canvas;
+  var ctx;
+  var width = 0;
+  var height = 0;
+  var dpr = 1;
+  var safeTop = 0;
+
+  if (isWeChat) {
+    canvas = wx.createCanvas();
+    var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+    width = info.windowWidth;
+    height = info.windowHeight;
+    dpr = Math.min(info.pixelRatio || 1, 3);
+    safeTop = (info.safeArea && info.safeArea.top) || info.statusBarHeight || 0;
+  } else {
+    canvas = document.createElement('canvas');
+    document.body.appendChild(canvas);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+  }
+
+  // 逻辑像素坐标 + dpr 缩放:游戏代码只和 CSS 像素打交道。
+  function fitCanvas() {
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    if (!isWeChat) {
+      canvas.style.cssText = 'display:block;width:100vw;height:100vh;touch-action:none;background:#1c1a17;';
+    }
+    if (!ctx) ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+  }
+
+  fitCanvas();
+
+  if (!isWeChat) {
+    window.addEventListener('resize', function () {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      fitCanvas();
+    });
+  }
+
+  var tapHandlers = [];
+
+  function emitTap(x, y) {
+    for (var i = 0; i < tapHandlers.length; i++) tapHandlers[i](x, y);
+  }
+
+  if (isWeChat) {
+    wx.onTouchStart(function (e) {
+      var t = e.touches && e.touches[0];
+      if (t) emitTap(t.clientX, t.clientY);
+    });
+  } else {
+    canvas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var rect = canvas.getBoundingClientRect();
+      emitTap(e.clientX - rect.left, e.clientY - rect.top);
+    });
+  }
+
+  var memory = {};
+
+  function getStorage(key) {
+    try {
+      if (isWeChat) {
+        var v = wx.getStorageSync(key);
+        return v === '' || v == null ? null : v;
+      }
+      var raw = window.localStorage.getItem(key);
+      return raw == null ? null : JSON.parse(raw);
+    } catch (e) {
+      return memory[key] == null ? null : memory[key];
+    }
+  }
+
+  function setStorage(key, value) {
+    try {
+      if (isWeChat) wx.setStorageSync(key, value);
+      else window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      memory[key] = value;
+    }
+  }
+
+  function vibrate(strong) {
+    try {
+      if (isWeChat) {
+        if (wx.vibrateShort) wx.vibrateShort({ type: strong ? 'medium' : 'light' });
+      } else if (navigator.vibrate) {
+        navigator.vibrate(strong ? 30 : 10);
+      }
+    } catch (e) { /* 不支持就算了 */ }
+  }
+
+  // ---- 合成音效:不依赖任何音频资源文件 ----
+  var audio;
+  var audioReady = false;
+
+  function ensureAudio() {
+    if (audioReady) return audio;
+    audioReady = true;
+    try {
+      if (isWeChat && wx.createWebAudioContext) {
+        audio = wx.createWebAudioContext();
+      } else if (!isWeChat) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        audio = AC ? new AC() : null;
+      }
+    } catch (e) {
+      audio = null;
+    }
+    return audio;
+  }
+
+  function unlockAudio() {
+    var ac = ensureAudio();
+    if (ac && ac.state === 'suspended' && ac.resume) {
+      try { ac.resume(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function blip(opts) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var t0 = ac.currentTime + (opts.delay || 0);
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(opts.freq, t0);
+      if (opts.slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slideTo), t0 + opts.dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(opts.vol || 0.2, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + opts.dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + opts.dur + 0.02);
+    } catch (e) { /* 静音降级 */ }
+  }
+
+  var sfx = {
+    hit: function () {
+      blip({ freq: 760, slideTo: 200, dur: 0.12, type: 'triangle', vol: 0.22 });
+      blip({ freq: 110, slideTo: 70, dur: 0.1, type: 'sine', vol: 0.25 });
+    },
+    miss: function () {
+      blip({ freq: 220, slideTo: 130, dur: 0.1, type: 'sine', vol: 0.1 });
+    },
+    combo: function (n) {
+      blip({ freq: 520 + n * 90, dur: 0.1, type: 'sine', vol: 0.14, delay: 0.02 });
+    },
+    over: function () {
+      blip({ freq: 480, slideTo: 240, dur: 0.45, type: 'triangle', vol: 0.18 });
+      blip({ freq: 320, slideTo: 160, dur: 0.5, type: 'sine', vol: 0.12, delay: 0.08 });
+    },
+    buy: function () {
+      blip({ freq: 520, dur: 0.08, type: 'sine', vol: 0.15 });
+      blip({ freq: 780, dur: 0.1, type: 'sine', vol: 0.15, delay: 0.08 });
+    },
+    spray: function () {
+      blip({ freq: 1300, slideTo: 380, dur: 0.35, type: 'sawtooth', vol: 0.05 });
+      blip({ freq: 220, slideTo: 120, dur: 0.25, type: 'sine', vol: 0.1 });
+    },
+    time: function () {
+      blip({ freq: 660, dur: 0.09, type: 'sine', vol: 0.14 });
+      blip({ freq: 990, dur: 0.12, type: 'sine', vol: 0.14, delay: 0.09 });
+    },
+    slow: function () {
+      blip({ freq: 700, slideTo: 260, dur: 0.4, type: 'sine', vol: 0.12 });
+    },
+    buzz: function () {
+      blip({ freq: 240, slideTo: 320, dur: 0.1, type: 'sawtooth', vol: 0.04 });
+    }
+  };
+
+  root.Platform = {
+    canvas: canvas,
+    ctx: ctx,
+    isWeChat: isWeChat,
+    safeTop: safeTop,
+    getWidth: function () { return width; },
+    getHeight: function () { return height; },
+    onTap: function (fn) { tapHandlers.push(fn); },
+    getStorage: getStorage,
+    setStorage: setStorage,
+    vibrate: vibrate,
+    unlockAudio: unlockAudio,
+    sfx: sfx,
+    // 离屏画布:主画布之外再调用 wx.createCanvas() 得到的就是离屏画布。
+    createCanvas: function (w, h) {
+      var c = isWeChat ? wx.createCanvas() : document.createElement('canvas');
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      var cx = c.getContext('2d');
+      cx.scale(dpr, dpr);
+      return { canvas: c, ctx: cx };
+    }
+  };
+})(typeof GameGlobal !== 'undefined' ? GameGlobal : window);
