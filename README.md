@@ -2,6 +2,8 @@
 
 60 秒限时拍苍蝇小游戏。纯 Canvas 2D 矢量绘制，零图片、零音频资源，不需要游戏引擎或构建工具。
 
+在线试玩（GitHub Pages）：<https://adam-ikari.github.io/killfly/>
+
 ## 玩法
 
 - 60 秒内尽可能多地拍中苍蝇，时间到自动结算。
