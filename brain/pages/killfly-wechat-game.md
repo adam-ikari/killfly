@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-10T00:13:42"
+updated: "2026-12-10T10:42:56"
 ---
 
 <!-- compiled_truth -->
@@ -44,5 +44,11 @@ updated: "2026-12-10T00:13:42"
 - time: 2026-12-10T00:13:42
   kind: note
   summary: "苍蝇加惊飞反应:近失时朝反方向冲刺并进入 1.1s 警觉期(速度 ×1.8、频繁急转);开始页商店按钮移到开始按钮上方"
+  source: session 2026-12-10
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-10T10:42:56
+  kind: note
+  summary: "代码托管到 GitHub(adam-ikari/killfly),GitHub Pages 从 master 根目录部署网页版:https://adam-ikari.github.io/killfly/"
   source: session 2026-12-10
   affects: [killfly-wechat-game]
