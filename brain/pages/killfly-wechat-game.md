@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-10T10:42:56"
+updated: "2026-12-10T15:16:34"
 ---
 
 <!-- compiled_truth -->
@@ -50,5 +50,11 @@ updated: "2026-12-10T10:42:56"
 - time: 2026-12-10T10:42:56
   kind: note
   summary: "代码托管到 GitHub(adam-ikari/killfly),GitHub Pages 从 master 根目录部署网页版:https://adam-ikari.github.io/killfly/"
+  source: session 2026-12-10
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-10T15:16:34
+  kind: note
+  summary: "触摸优化:微信多指触控(changedTouches 全量分发)、命中区外扩(苍蝇 +4px、道具 ±8、商店按钮 ±6)、道具栏适配 safeBottom;点击时在触点绘制当前苍蝇拍的挥拍动画(电蚊拍带闪电),道具按钮加按压脉冲;E2E 新增双指触控与挥拍断言"
   source: session 2026-12-10
   affects: [killfly-wechat-game]
