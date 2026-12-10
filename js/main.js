@@ -39,6 +39,11 @@
     return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
   }
 
+  // 触摸命中留一点余量,小按钮更好点。
+  function hitRectPad(r, x, y, pad) {
+    return x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
+  }
+
   function Game() {
     this.state = 'ready';
     this.last = Date.now();
@@ -62,6 +67,7 @@
     this.coinsEarned = 0;
     this.fog = 0;
     this.slowTimer = 0;
+    this.propPulse = {};
     this.toastMsg = null;
     this.shopTab = 'tools';
     this._shopGeo = null;
@@ -179,6 +185,10 @@
 
     this.fog = Math.max(0, this.fog - dt);
 
+    for (var pid in this.propPulse) {
+      this.propPulse[pid] = Math.max(0, this.propPulse[pid] - dt * 4);
+    }
+
     // 慢动作只影响苍蝇,不影响计时和刷新。
     var flyDt = this.slowTimer > 0 ? dt * 0.35 : dt;
     for (i = this.flies.length - 1; i >= 0; i--) {
@@ -233,6 +243,7 @@
     this.coinsEarned = 0;
     this.fog = 0;
     this.slowTimer = 0;
+    this.propPulse = {};
     this.effects.clear();
   };
 
@@ -290,7 +301,7 @@
     // 游戏中:先判道具按钮,再判拍苍蝇。
     var rects = this.propRects();
     for (var i = 0; i < rects.length; i++) {
-      if (hitRect(rects[i], x, y)) {
+      if (hitRectPad(rects[i], x, y, 8)) {
         this.useProp(rects[i].id);
         return;
       }
@@ -303,6 +314,7 @@
 
   Game.prototype.swat = function (x, y) {
     var tool = this.tool();
+    this.effects.swat(x, y, tool.color, tool.chain > 0);
     var target = null;
 
     for (var i = this.flies.length - 1; i >= 0; i--) {
@@ -381,7 +393,7 @@
     var gap = 18;
     var total = PROPS.length * size + (PROPS.length - 1) * gap;
     var x0 = (w - total) / 2;
-    var y = h - size - 30;
+    var y = h - size - 30 - Platform.safeBottom;
 
     var rects = [];
     for (var i = 0; i < PROPS.length; i++) {
@@ -405,6 +417,7 @@
 
     this.propStock[id] = count - 1;
     this.saveProps();
+    this.propPulse[id] = 1;
 
     if (id === 'spray') this.useSpray();
     else if (id === 'hourglass') this.useHourglass();
@@ -504,7 +517,7 @@
       var rect = { x: 16, y: rowY + i * (rowH + gap), w: w - 32, h: rowH };
       geo.rows.push({
         rect: rect,
-        action: { x: rect.x + rect.w - 104, y: rect.y + (rowH - 36) / 2, w: 92, h: 36 }
+        action: { x: rect.x + rect.w - 104, y: rect.y + (rowH - 44) / 2, w: 92, h: 44 }
       });
     }
 
@@ -515,13 +528,13 @@
   Game.prototype.shopTap = function (x, y) {
     var geo = this.shopGeometry();
 
-    if (hitRect(geo.back, x, y)) {
+    if (hitRectPad(geo.back, x, y, 4)) {
       this.state = 'ready';
       return;
     }
 
     for (var i = 0; i < geo.tabs.length; i++) {
-      if (hitRect(geo.tabs[i].rect, x, y)) {
+      if (hitRectPad(geo.tabs[i].rect, x, y, 4)) {
         if (this.shopTab !== geo.tabs[i].id) {
           this.shopTab = geo.tabs[i].id;
           this._shopGeo = null;
@@ -532,7 +545,7 @@
 
     var entries = this.shopEntries();
     for (var j = 0; j < geo.rows.length; j++) {
-      if (hitRect(geo.rows[j].action, x, y)) {
+      if (hitRectPad(geo.rows[j].action, x, y, 6)) {
         this.buyOrEquip(entries[j].kind, entries[j].id);
         return;
       }
@@ -646,6 +659,7 @@
     this.effects.drawParticles(ctx);
     this.effects.drawMarks(ctx);
     this.effects.drawPopups(ctx);
+    this.effects.drawSwats(ctx);
 
     ctx.restore();
 
@@ -666,7 +680,7 @@
         timeLeft: this.timeLeft,
         duration: DURATION
       });
-      UI.drawPropBar(ctx, this.propRects(), this.propStock, this.slowTimer > 0);
+      UI.drawPropBar(ctx, this.propRects(), this.propStock, this.slowTimer > 0, this.propPulse);
     } else if (this.state === 'ready') {
       UI.drawStart(ctx, {
         w: w, h: h,

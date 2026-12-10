@@ -8,6 +8,7 @@
   var height = 0;
   var dpr = 1;
   var safeTop = 0;
+  var safeBottom = 0;
 
   if (isWeChat) {
     canvas = wx.createCanvas();
@@ -16,6 +17,9 @@
     height = info.windowHeight;
     dpr = Math.min(info.pixelRatio || 1, 3);
     safeTop = (info.safeArea && info.safeArea.top) || info.statusBarHeight || 0;
+    if (info.safeArea) {
+      safeBottom = Math.max(0, (info.screenHeight || height) - info.safeArea.bottom);
+    }
   } else {
     canvas = document.createElement('canvas');
     document.body.appendChild(canvas);
@@ -53,8 +57,9 @@
 
   if (isWeChat) {
     wx.onTouchStart(function (e) {
-      var t = e.touches && e.touches[0];
-      if (t) emitTap(t.clientX, t.clientY);
+      // 多指同时落下时逐个分发,而不是只取第一根手指。
+      var list = e.changedTouches || e.touches || [];
+      for (var i = 0; i < list.length; i++) emitTap(list[i].clientX, list[i].clientY);
     });
   } else {
     canvas.addEventListener('pointerdown', function (e) {
@@ -187,6 +192,7 @@
     ctx: ctx,
     isWeChat: isWeChat,
     safeTop: safeTop,
+    safeBottom: safeBottom,
     getWidth: function () { return width; },
     getHeight: function () { return height; },
     onTap: function (fn) { tapHandlers.push(fn); },

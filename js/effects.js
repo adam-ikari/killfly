@@ -8,6 +8,7 @@
     this.particles = [];
     this.marks = [];
     this.bolts = [];
+    this.swats = [];
     this.shake = 0;
   }
 
@@ -17,12 +18,25 @@
     this.particles.length = 0;
     this.marks.length = 0;
     this.bolts.length = 0;
+    this.swats.length = 0;
     this.shake = 0;
   };
 
   // 电蚊拍的电弧
   Effects.prototype.bolt = function (x1, y1, x2, y2) {
     this.bolts.push({ x1: x1, y1: y1, x2: x2, y2: y2, life: 0.2, maxLife: 0.2 });
+  };
+
+  // 拍子挥下的一瞬间:在触点画一把当前装备的苍蝇拍。
+  Effects.prototype.swat = function (x, y, color, electric) {
+    this.swats.push({
+      x: x, y: y,
+      color: color || '#8a5a2b',
+      electric: !!electric,
+      rot: (Math.random() - 0.5) * 0.8,
+      life: 0.22, maxLife: 0.22
+    });
+    if (this.swats.length > 6) this.swats.shift();
   };
 
   Effects.prototype.splat = function (x, y, golden) {
@@ -110,6 +124,11 @@
       if (this.bolts[i].life <= 0) this.bolts.splice(i, 1);
     }
 
+    for (i = this.swats.length - 1; i >= 0; i--) {
+      this.swats[i].life -= dt;
+      if (this.swats[i].life <= 0) this.swats.splice(i, 1);
+    }
+
     this.shake = Math.max(0, this.shake - dt * 55);
   };
 
@@ -182,6 +201,67 @@
       ctx.beginPath();
       ctx.arc(0, 0, 4.5, 0, TAU);
       ctx.fill();
+
+      ctx.restore();
+    }
+  };
+
+  Effects.prototype.drawSwats = function (ctx) {
+    for (var i = 0; i < this.swats.length; i++) {
+      var s = this.swats[i];
+      var t = 1 - s.life / s.maxLife;
+      var a = s.life / s.maxLife;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a * 1.6);
+      ctx.translate(s.x, s.y);
+      ctx.rotate(-0.7 + s.rot + t * 0.25);
+      var scale = 1.15 - t * 0.18;
+      ctx.scale(scale, scale);
+
+      // 柄
+      ctx.strokeStyle = '#7a4d22';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(12, 16);
+      ctx.lineTo(34, 42);
+      ctx.stroke();
+
+      // 拍面
+      root.Draw.roundRect(ctx, -22, -16, 44, 32, 14);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+
+      // 网纹
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      var g;
+      for (g = -12; g <= 12; g += 8) {
+        ctx.beginPath();
+        ctx.moveTo(g, -14);
+        ctx.lineTo(g, 14);
+        ctx.stroke();
+      }
+      for (g = -8; g <= 8; g += 8) {
+        ctx.beginPath();
+        ctx.moveTo(-20, g);
+        ctx.lineTo(20, g);
+        ctx.stroke();
+      }
+
+      // 电蚊拍的闪电
+      if (s.electric) {
+        ctx.strokeStyle = '#ffe066';
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2, -12);
+        ctx.lineTo(-6, 0);
+        ctx.lineTo(4, 2);
+        ctx.lineTo(-4, 13);
+        ctx.stroke();
+      }
 
       ctx.restore();
     }

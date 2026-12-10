@@ -324,16 +324,25 @@
 
   // ---- 局内道具栏 ----
 
-  function drawPropBar(ctx, rects, stock, slowActive) {
+  function drawPropBar(ctx, rects, stock, slowActive, pulse) {
     for (var i = 0; i < rects.length; i++) {
       var r = rects[i];
       var count = stock[r.id] || 0;
       var enabled = count > 0;
       var cx = r.x + r.w / 2;
       var cy = r.y + r.h / 2;
+      var p = (pulse && pulse[r.id]) || 0;
 
       ctx.save();
       ctx.globalAlpha = enabled ? 1 : 0.35;
+
+      if (p > 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r.w / 2 + 8 * p, 0, TAU);
+        ctx.strokeStyle = 'rgba(255, 115, 38, ' + (p * 0.75).toFixed(2) + ')';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
 
       if (slowActive && r.id === 'slow') {
         ctx.beginPath();

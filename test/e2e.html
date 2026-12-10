@@ -30,9 +30,9 @@
     };
 
     var canvas = document.querySelector('canvas');
-    function click(x, y) {
+    function click(x, y, pointerId) {
       canvas.dispatchEvent(new PointerEvent('pointerdown', {
-        clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch'
+        clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: pointerId || 1, pointerType: 'touch'
       }));
     }
 
@@ -98,9 +98,12 @@
       assert(KillFly.score > scoreBefore, '拍中得分 ' + scoreBefore + ' -> ' + KillFly.score);
       assert(KillFly.hits === 1, '命中计数 = 1');
       assert(KillFly.combo === 1, '连击 = 1');
+      assert(KillFly.effects.swats.length > 0, '挥拍特效已生成');
 
       // ---- 场景 2b:近失惊飞(苍蝇的灵敏) ----
       advance(0.05);
+      for (var wt = 0; wt < 120 && !KillFly.flies.length; wt++) advance(1 / 60);
+      assert(KillFly.flies.length > 0, '有可测试的苍蝇');
       var target = KillFly.flies[0];
       var near = null;
       for (var a = 0; a < 12 && !near; a++) {
@@ -194,6 +197,14 @@
       assert(KillFly.flies.length === 0, '电弧连锁清掉两只');
       assert(KillFly.score >= chainBefore + 2, '连锁得分 ' + chainBefore + ' -> ' + KillFly.score);
       assert(KillFly.effects.bolts.length > 0, '电弧特效已生成');
+
+      // ---- 场景 8:多指触控 ----
+      KillFly.flies.length = 0;
+      KillFly.flies.push(new Fly(80, 300, { size: 18, speed: 5 }));
+      KillFly.flies.push(new Fly(320, 620, { size: 18, speed: 5 }));
+      click(80, 300, 11);
+      click(320, 620, 12);
+      assert(KillFly.flies.length === 0, '双指同时拍中两只苍蝇');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

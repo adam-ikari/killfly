@@ -114,7 +114,7 @@
   // 触摸命中判定:比本体略大一圈,照顾手指;radiusMult 来自当前苍蝇拍。
   Fly.prototype.hitTest = function (x, y, radiusMult) {
     if (this.dead || this.escaped) return false;
-    var r = Math.max(this.size, 24) * (0.5 + 0.5 * this.spawnT) * (radiusMult || 1);
+    var r = Math.max(this.size, 24) * (0.5 + 0.5 * this.spawnT) * (radiusMult || 1) + 4;
     var dx = x - this.x;
     var dy = y - this.y;
     return dx * dx + dy * dy <= r * r;
