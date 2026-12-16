@@ -10,6 +10,30 @@
   var safeTop = 0;
   var safeBottom = 0;
 
+  // 网页版没有 wx 的安全区数据:用 CSS env() 探针读刘海和底部手势条。
+  // 不支持 env() 的浏览器读出来是 0,和以前一样。
+  function readInsets() {
+    safeTop = 0;
+    safeBottom = 0;
+    if (typeof window.getComputedStyle !== 'function' || !document.body) return;
+
+    var probe = null;
+    try {
+      probe = document.createElement('div');
+      probe.setAttribute('data-inset-probe', '');
+      probe.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;' +
+        'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);';
+      document.body.appendChild(probe);
+      var cs = window.getComputedStyle(probe);
+      safeTop = parseFloat(cs.paddingTop) || 0;
+      safeBottom = parseFloat(cs.paddingBottom) || 0;
+    } catch (e) {
+      safeTop = 0;
+      safeBottom = 0;
+    }
+    if (probe && probe.parentNode) probe.parentNode.removeChild(probe);
+  }
+
   if (isWeChat) {
     canvas = wx.createCanvas();
     var info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
@@ -26,6 +50,7 @@
     width = window.innerWidth;
     height = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 3);
+    readInsets();
   }
 
   // 逻辑像素坐标 + dpr 缩放:游戏代码只和 CSS 像素打交道。
@@ -51,6 +76,12 @@
       height = window.innerHeight;
       // 浏览器缩放、拖到另一块屏幕都可能改像素比,resize 时一起重算。
       dpr = Math.min(window.devicePixelRatio || 1, 3);
+      // 横竖屏切换时刘海和手势条的位置也会变。
+      readInsets();
+      if (root.Platform) {
+        root.Platform.safeTop = safeTop;
+        root.Platform.safeBottom = safeBottom;
+      }
       fitCanvas();
     });
   }

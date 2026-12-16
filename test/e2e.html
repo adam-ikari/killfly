@@ -384,6 +384,22 @@
       KillFly.overAt = KillFly.t - 1;
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
       assert(KillFly.state === 'playing', '回车在结算页重开一局');
+
+      // ---- 场景 15:网页版安全区(刘海 / 手势条) ----
+      // 无头浏览器里 env() 为 0,用 getComputedStyle 的桩模拟 iPhone 刘海屏。
+      var realGCS = window.getComputedStyle;
+      window.getComputedStyle = function (el) {
+        if (el && el.getAttribute && el.getAttribute('data-inset-probe') !== null) {
+          return { paddingTop: '47px', paddingBottom: '34px' };
+        }
+        return realGCS.apply(window, arguments);
+      };
+      window.dispatchEvent(new Event('resize'));
+      assert(Platform.safeTop === 47, '网页版读到顶部安全区 (' + Platform.safeTop + ')');
+      assert(Platform.safeBottom === 34, '网页版读到底部安全区 (' + Platform.safeBottom + ')');
+      window.getComputedStyle = realGCS;
+      window.dispatchEvent(new Event('resize'));
+      assert(Platform.safeTop === 0 && Platform.safeBottom === 0, '无刘海屏幕恢复为 0');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

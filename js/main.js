@@ -624,7 +624,7 @@
   Game.prototype.propRects = function () {
     var w = Platform.getWidth();
     var h = Platform.getHeight();
-    var key = w + 'x' + h;
+    var key = w + 'x' + h + ':' + Platform.safeBottom;
     if (this._propRects && this._propRects.key === key) return this._propRects.rects;
 
     var size = 54;
@@ -728,7 +728,7 @@
   Game.prototype.shopGeometry = function () {
     var w = Platform.getWidth();
     var h = Platform.getHeight();
-    var key = w + 'x' + h + ':' + this.shopTab;
+    var key = w + 'x' + h + ':' + Platform.safeTop + ':' + this.shopTab;
     if (this._shopGeo && this._shopGeo.key === key) return this._shopGeo;
 
     var top = Platform.safeTop;
