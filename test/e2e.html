@@ -395,6 +395,19 @@
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       assert(!KillFly.paused, '按 Esc 继续');
 
+      // ---- 场景 14b:HUD 暂停按钮(触摸设备没有键盘,这是唯一主动暂停入口) ----
+      var pr = KillFly.pauseRect();
+      click(pr.x + pr.w / 2, pr.y + pr.h / 2);
+      assert(!!KillFly.paused, '点 HUD 暂停按钮暂停');
+      var tBtn = KillFly.timeLeft;
+      advance(0.3);
+      assert(KillFly.timeLeft === tBtn, '按钮暂停也冻结时间');
+      click(pr.x + pr.w / 2, pr.y + pr.h / 2);
+      assert(!KillFly.paused, '再点一次继续');
+      advance(0.1);
+      assert(KillFly.timeLeft < tBtn, '继续后倒计时恢复');
+      assert(pr.y + pr.h <= Platform.safeTop + 118, '暂停按钮在苍蝇活动区之上');
+
       KillFly.timeLeft = 0.01;
       advance(0.05);
       assert(KillFly.state === 'over', '第四次结算');

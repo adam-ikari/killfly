@@ -208,6 +208,18 @@ assert(game.keyDown('p') === true && !!game.paused, 'P 暂停');
 assert(game.keyDown('p') === true && !game.paused, 'P 继续');
 assert(game.keyDown('x') === false, '无关按键不处理');
 
+// HUD 暂停按钮:触摸设备没有键盘,这是唯一能主动暂停的入口
+frame(16);
+const pauseRect = game.pauseRect();
+game.tap(pauseRect.x + pauseRect.w / 2, pauseRect.y + pauseRect.h / 2);
+assert(game.paused && game.paused.state === 'playing', '点暂停按钮暂停');
+const tPauseBtn = game.timeLeft;
+for (let i = 0; i < 10; i++) frame(16);
+assert(game.timeLeft === tPauseBtn, '按钮暂停期间倒计时不走');
+game.tap(pauseRect.x + pauseRect.w / 2, pauseRect.y + pauseRect.h / 2);
+assert(game.paused === null, '再点一下继续');
+assert(pauseRect.y + pauseRect.h <= global.Platform.safeTop + 118, '暂停按钮在苍蝇活动区之上');
+
 if (failures) {
   console.error(failures + ' 项失败');
   process.exit(1);

@@ -76,6 +76,7 @@
     this.adNotice = null;
     this.shopTab = 'tools';
     this._shopGeo = null;
+    this._pauseRect = null;
     this.bg = null;
     this.bgW = 0;
     this.bgH = 0;
@@ -500,7 +501,12 @@
       return;
     }
 
-    // 游戏中:先判道具按钮,再判拍苍蝇。
+    // 游戏中:先判暂停按钮,再判道具按钮,最后拍苍蝇。
+    if (hitRectPad(this.pauseRect(), x, y, 6)) {
+      this.pause(true);
+      return;
+    }
+
     var rects = this.propRects();
     for (var i = 0; i < rects.length; i++) {
       if (hitRectPad(rects[i], x, y, 8)) {
@@ -620,6 +626,20 @@
   };
 
   // ---- 道具 ----
+
+  // 暂停按钮:放在时间条右端。苍蝇的活动底线在更下方,
+  // 所以这个按钮不会抢走拍苍蝇的点击。
+  Game.prototype.pauseRect = function () {
+    var w = Platform.getWidth();
+    var key = w + 'x' + Platform.safeTop;
+    if (this._pauseRect && this._pauseRect.key === key) return this._pauseRect.rect;
+
+    var barY = Platform.safeTop + 14 + 64;
+    var rect = { x: w - 20 - 36, y: barY - 14, w: 36, h: 36 };
+
+    this._pauseRect = { key: key, rect: rect };
+    return rect;
+  };
 
   Game.prototype.propRects = function () {
     var w = Platform.getWidth();
@@ -923,7 +943,8 @@
         level: this.level,
         levelPop: this.levelPop,
         timeLeft: this.timeLeft,
-        duration: DURATION
+        duration: DURATION,
+        pause: this.pauseRect()
       });
       UI.drawPropBar(ctx, this.propRects(), this.propStock, this.slowTimer > 0, this.propPulse);
     } else if (this.state === 'ready') {

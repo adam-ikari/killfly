@@ -352,10 +352,10 @@
     ctx.font = Draw.font(13, 'normal');
     ctx.fillText('最高 ' + v.best, w - 20, top + 36);
 
-    // 时间条
+    // 时间条(右端留给暂停按钮)
     var barX = 20;
     var barY = top + 64;
-    var barW = w - 40;
+    var barW = w - 40 - 46;
     var barH = 8;
     var frac = Math.max(0, Math.min(1, v.timeLeft / v.duration));
 
@@ -369,6 +369,24 @@
       g.addColorStop(0, '#ffb03a');
       g.addColorStop(1, '#ff6a2b');
       ctx.fillStyle = g;
+      ctx.fill();
+    }
+
+    // 暂停按钮:时间条右端,触摸设备上唯一能主动暂停的入口。
+    var pr = v.pause;
+    if (pr) {
+      Draw.roundRect(ctx, pr.x, pr.y, pr.w, pr.h, pr.h / 2);
+      ctx.fillStyle = 'rgba(61, 51, 37, 0.10)';
+      ctx.fill();
+
+      var pw = Math.max(3, pr.w * 0.11);
+      var ph = pr.h * 0.38;
+      var gap = Math.max(4, pr.w * 0.14);
+      var py = pr.y + (pr.h - ph) / 2;
+      ctx.fillStyle = '#6b5b41';
+      Draw.roundRect(ctx, pr.x + pr.w / 2 - gap / 2 - pw, py, pw, ph, pw / 2);
+      ctx.fill();
+      Draw.roundRect(ctx, pr.x + pr.w / 2 + gap / 2, py, pw, ph, pw / 2);
       ctx.fill();
     }
 
