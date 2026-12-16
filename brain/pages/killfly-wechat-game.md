@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T16:30:26"
+updated: "2026-12-16T17:27:12"
 ---
 
 <!-- compiled_truth -->
@@ -110,5 +110,11 @@ updated: "2026-12-16T16:30:26"
 - time: 2026-12-16T16:30:26
   kind: note
   summary: "商店矮屏适配:行高按可用高度自适应(78 压到最低 32),行矮于 60 时只画图标和名称、按钮高度跟着行缩;文字区裁到价格按钮左边,库存数字再大也不重叠。横屏 844x320 下最后一行从 380 收到 304"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T17:27:12
+  kind: note
+  summary: "HUD 加暂停按钮:时间条右端一颗圆形按钮(时间条相应缩短),点击暂停/继续,是触摸设备上唯一主动暂停入口;按钮位于苍蝇活动区之上,不会抢拍苍蝇的点击。smoke 与 e2e 新增按钮暂停、冻结时间、继续断言"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
