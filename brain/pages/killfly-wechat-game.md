@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T16:13:11"
+updated: "2026-12-16T16:21:49"
 ---
 
 <!-- compiled_truth -->
@@ -98,5 +98,11 @@ updated: "2026-12-16T16:13:11"
 - time: 2026-12-16T16:13:11
   kind: note
   summary: "声音开关:开始页左上角喇叭切换,M 键同效,状态存 killfly_muted。静音由 platform 层统一拦截(blip/unlockAudio 直接返回,连 AudioContext 都不创建),游戏逻辑不感知"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T16:21:49
+  kind: note
+  summary: "网页版安全区:浏览器端没有 wx 数据,原来 safeTop/safeBottom 恒为 0,刘海屏上分数与商店返回键会压到状态栏。现在用 CSS env() 探针读 safe-area-inset-top/bottom,resize(横竖屏)时重算并回写 Platform;道具栏与商店的布局缓存键加入安全区"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
