@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T18:19:06"
+updated: "2026-12-16T18:27:38"
 ---
 
 <!-- compiled_truth -->
@@ -140,5 +140,11 @@ updated: "2026-12-16T18:19:06"
 - time: 2026-12-16T18:19:06
   kind: note
   summary: "新增 test/smoke-wx.js:假 wx(createCanvas/getWindowInfo/safeArea/onTouchStart/onHide/onShow/onShareAppMessage/storage)下跑微信分支 - 安全区取值、触摸分发(含双指)、切后台暂停、转发文案、存档读写、无音频上下文不崩。已用变异验证(去掉多指分发该测试会报错)确保不是空跑。README/RELEASE 的验证命令补上这一项"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T18:27:38
+  kind: note
+  summary: "计数口径修正:电蚊拍电弧电死的苍蝇也计入 hits(结算「拍中 N 只」与击杀一致);复活后再次结算不再把同一局算成两局。e2e 断言连锁 +2 命中,smoke 断言复活前后 gamesPlayed 只 +1(均做过变异验证)"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
