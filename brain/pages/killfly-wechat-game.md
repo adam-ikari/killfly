@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T15:05:28"
+updated: "2026-12-16T15:47:48"
 ---
 
 <!-- compiled_truth -->
@@ -80,5 +80,11 @@ updated: "2026-12-16T15:05:28"
 - time: 2026-12-16T15:05:28
   kind: note
   summary: "网页版画布适配修复:显示尺寸改用与逻辑尺寸一致的 px(100vw/100vh 在手机浏览器地址栏伸缩时 ≠ innerHeight,画面被拉伸、点击错位),resize 时重算 devicePixelRatio;e2e 新增「显示尺寸 = 逻辑尺寸」与像素比变化断言"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T15:47:48
+  kind: note
+  summary: "网页版真正暂停:update 在暂停时整体冻结(倒计时/苍蝇/特效都不走),点击或 P/Esc/空格继续,空格与回车在待机/结算页开局;窗口失焦(blur)也自动暂停。顺带修正 onVisibility 的语义:platform 一直传 visible,main 却按 hidden 解读,两边相反;统一为 visible 后,离开超 30 秒回来把剩余时间压到 3 秒的规则才真正生效"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
