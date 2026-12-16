@@ -5,6 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PORT="${PORT:-18081}"
+# 端口被别的进程占着就顺延:否则临时服务器起不来,chromium 会连到别的服务上,
+# 失败信息是一堆看不懂的空输出。
+while (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; do
+  PORT=$((PORT + 1))
+done
 CHROME="${CHROME:-$(command -v chromium-browser || command -v chromium || command -v google-chrome || command -v google-chrome-stable || true)}"
 
 if [ -z "$CHROME" ]; then
