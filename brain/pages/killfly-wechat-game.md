@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T18:56:08"
+updated: "2026-12-16T19:06:41"
 ---
 
 <!-- compiled_truth -->
@@ -158,5 +158,11 @@ updated: "2026-12-16T18:56:08"
 - time: 2026-12-16T18:56:08
   kind: note
   summary: "商店里 Esc 等价于返回按钮(回待机页);README 的控制说明补上 Esc 返回与时间条右端的暂停按钮。smoke 覆盖 Esc 返回并做过变异验证"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T19:06:41
+  kind: note
+  summary: "网页版键盘补全:数字键 1/2/3 对应道具栏三个道具(喷雾/沙漏/慢动作),暂停时不生效,无库存时给提示;README 控制说明同步。smoke 覆盖有库存、无库存、暂停三种情况并做过变异验证"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
