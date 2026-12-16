@@ -306,6 +306,19 @@
       });
       KillFly._shopGeo = null;
       KillFly._propRects = null;
+
+      // ---- 场景 12:窗口尺寸变化后的画布适配 ----
+      // 画布的显示尺寸必须和游戏使用的逻辑尺寸一致:用 100vw/100vh 时,
+      // 手机浏览器地址栏伸缩会让 100vh ≠ innerHeight,画面被拉伸、点击错位。
+      assert(canvas.style.width === Platform.getWidth() + 'px', '画布显示宽度 = 逻辑宽度 (' + canvas.style.width + ')');
+      assert(canvas.style.height === Platform.getHeight() + 'px', '画布显示高度 = 逻辑高度 (' + canvas.style.height + ')');
+
+      Object.defineProperty(window, 'devicePixelRatio', { value: 3, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      assert(canvas.width === Math.round(Platform.getWidth() * 3), '像素比变化后重算画布分辨率 (' + canvas.width + ')');
+      delete window.devicePixelRatio;
+      window.dispatchEvent(new Event('resize'));
+      assert(canvas.width === Math.round(Platform.getWidth() * Math.min(window.devicePixelRatio || 1, 3)), '恢复像素比后画布也恢复');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

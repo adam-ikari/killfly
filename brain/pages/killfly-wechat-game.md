@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T12:36:31"
+updated: "2026-12-16T15:05:28"
 ---
 
 <!-- compiled_truth -->
@@ -74,5 +74,11 @@ updated: "2026-12-16T12:36:31"
 - time: 2026-12-16T12:36:31
   kind: note
   summary: "上线准备:新增 RELEASE.md(资质/审核/流量主广告位/网页部署清单);新增分数滚动+连击升档提示、切后台暂停(离开超 30 秒回来剩余时间压到 3 秒)、微信转发文案(带最高分)"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T15:05:28
+  kind: note
+  summary: "网页版画布适配修复:显示尺寸改用与逻辑尺寸一致的 px(100vw/100vh 在手机浏览器地址栏伸缩时 ≠ innerHeight,画面被拉伸、点击错位),resize 时重算 devicePixelRatio;e2e 新增「显示尺寸 = 逻辑尺寸」与像素比变化断言"
   source: session 2026-12-16
   affects: [killfly-wechat-game]

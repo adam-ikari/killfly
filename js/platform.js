@@ -33,7 +33,11 @@
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     if (!isWeChat) {
-      canvas.style.cssText = 'display:block;width:100vw;height:100vh;touch-action:none;background:#1c1a17;';
+      // 显示尺寸必须和逻辑尺寸一致。用 100vw/100vh 时,手机浏览器地址栏
+      // 伸缩会让 100vh ≠ innerHeight,画面被拉伸,点击坐标也会错位。
+      canvas.style.cssText = 'display:block;touch-action:none;background:#1c1a17;';
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
     }
     if (!ctx) ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
@@ -45,6 +49,8 @@
     window.addEventListener('resize', function () {
       width = window.innerWidth;
       height = window.innerHeight;
+      // 浏览器缩放、拖到另一块屏幕都可能改像素比,resize 时一起重算。
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
       fitCanvas();
     });
   }
