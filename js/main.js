@@ -884,12 +884,14 @@
     var bw = (pw - 64 - 12) / 2;
     var bh = 54;
     var by = py + ph - bh - 26;
+    // 奖励按钮的位置和大小跟文字一起按内容区高度缩放,点击区与画出来的药丸一致。
+    var m = UI.overMetrics(py, by);
 
     return {
       panel: { x: px, y: py, w: pw, h: ph },
       replay: { x: px + 32, y: by, w: bw, h: bh },
       shop: { x: px + 32 + bw + 12, y: by, w: bw, h: bh },
-      reward: { x: px + 44, y: by - 52, w: pw - 88, h: 38 }
+      reward: { x: px + 44, y: m.rewardY, w: pw - 88, h: m.rewardH }
     };
   };
 

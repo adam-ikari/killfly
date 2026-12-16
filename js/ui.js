@@ -666,6 +666,25 @@
 
   // ---- 结算 ----
 
+  // 结算面板的文字布局:以按钮上沿为内容区边界,高度不足 360 时整体等比压缩,
+  // 保证矮窗口(横屏、小窗口)里大分数和下面的几行文字不会叠在一起。
+  function overMetrics(py, by) {
+    var contentH = Math.max(1, by - py);
+    var s = Math.min(1, contentH / 360);
+    function y(v) { return py + v * s; }
+    function f(v) { return Math.max(1, v * s); }
+    return {
+      s: s,
+      titleY: y(57), titleFont: f(26),
+      badgeY: y(106), badgeW: 104 * s, badgeH: 28 * s, badgeFont: f(14), labelFont: f(13),
+      scoreY: y(180), scoreFont: f(72),
+      bestY: y(229), metaFont: f(15),
+      hitsY: y(257),
+      coinsY: y(286), coinsFont: f(17), coinR: Math.max(2, 7.5 * s),
+      rewardY: y(308), rewardH: 38 * s, rewardFont: f(14), iconScale: s
+    };
+  }
+
   function drawOver(ctx, v) {
     var w = v.w;
     var h = v.h;
@@ -674,6 +693,8 @@
     var py = L.panel.y;
     var pw = L.panel.w;
     var ph = L.panel.h;
+    var m = overMetrics(py, L.replay.y);
+    var s = m.s;
 
     ctx.save();
     ctx.fillStyle = 'rgba(40, 28, 14, 0.45)';
@@ -694,70 +715,71 @@
     ctx.textBaseline = 'middle';
 
     ctx.fillStyle = '#3d3325';
-    ctx.font = Draw.font(26, 'bold');
-    ctx.fillText('时间到!', w / 2, py + ph * 0.13);
+    ctx.font = Draw.font(m.titleFont, 'bold');
+    ctx.fillText('时间到!', w / 2, m.titleY);
 
     // 新纪录徽章 / 小标题
     if (v.newRecord) {
       ctx.save();
-      ctx.translate(w / 2, py + ph * 0.24);
+      ctx.translate(w / 2, m.badgeY);
       ctx.rotate(-0.06);
-      Draw.roundRect(ctx, -52, -14, 104, 28, 14);
+      Draw.roundRect(ctx, -m.badgeW / 2, -m.badgeH / 2, m.badgeW, m.badgeH, m.badgeH / 2);
       ctx.fillStyle = '#ffe3b8';
       ctx.fill();
       ctx.fillStyle = '#e8621d';
-      ctx.font = Draw.font(14, 'bold');
+      ctx.font = Draw.font(m.badgeFont, 'bold');
       ctx.fillText('新纪录!', 0, 1);
       ctx.restore();
     } else {
       ctx.fillStyle = 'rgba(61, 51, 37, 0.45)';
-      ctx.font = Draw.font(13, 'normal');
-      ctx.fillText('本局得分', w / 2, py + ph * 0.24);
+      ctx.font = Draw.font(m.labelFont, 'normal');
+      ctx.fillText('本局得分', w / 2, m.badgeY);
     }
 
     // 大分数
     ctx.fillStyle = '#ff7326';
-    ctx.font = Draw.font(72, 'bold');
-    ctx.fillText(String(v.score), w / 2, py + ph * 0.41);
+    ctx.font = Draw.font(m.scoreFont, 'bold');
+    ctx.fillText(String(v.score), w / 2, m.scoreY);
 
     ctx.fillStyle = 'rgba(61, 51, 37, 0.55)';
-    ctx.font = Draw.font(15, 'normal');
-    ctx.fillText('最高分 ' + v.best, w / 2, py + ph * 0.52);
-    ctx.fillText('本局拍中 ' + v.hits + ' 只', w / 2, py + ph * 0.585);
+    ctx.font = Draw.font(m.metaFont, 'normal');
+    ctx.fillText('最高分 ' + v.best, w / 2, m.bestY);
+    ctx.fillText('本局拍中 ' + v.hits + ' 只', w / 2, m.hitsY);
 
     // 金币奖励
     var earn = '+' + v.coinsEarned + ' 金币';
-    ctx.font = Draw.font(17, 'bold');
+    ctx.font = Draw.font(m.coinsFont, 'bold');
     var ew = textWidth(ctx, earn);
     ctx.fillStyle = '#c98f0a';
-    ctx.fillText(earn, w / 2 + 6, py + ph * 0.65);
-    coin(ctx, w / 2 - ew / 2 - 4, py + ph * 0.65, 7.5);
+    ctx.fillText(earn, w / 2 + 6 * s, m.coinsY);
+    coin(ctx, w / 2 - ew / 2 - 4 * s, m.coinsY, m.coinR);
 
     // 激励视频:复活 / 金币翻倍
     if (v.rewardText) {
-      var rr = L.reward;
+      var rr = { x: L.reward.x, y: m.rewardY, w: L.reward.w, h: m.rewardH };
       Draw.roundRect(ctx, rr.x, rr.y, rr.w, rr.h, rr.h / 2);
       ctx.fillStyle = v.rewardNotice ? 'rgba(61, 51, 37, 0.08)' : '#ffe3b8';
       ctx.fill();
 
       var rcy = rr.y + rr.h / 2;
       if (!v.rewardNotice) {
+        var tri = rr.h * 0.36;
         ctx.beginPath();
-        ctx.moveTo(rr.x + 18, rcy - 7);
-        ctx.lineTo(rr.x + 18, rcy + 7);
-        ctx.lineTo(rr.x + 30, rcy);
+        ctx.moveTo(rr.x + 18 * s, rcy - tri / 2);
+        ctx.lineTo(rr.x + 18 * s, rcy + tri / 2);
+        ctx.lineTo(rr.x + 18 * s + tri * 0.85, rcy);
         ctx.closePath();
         ctx.fillStyle = '#e8621d';
         ctx.fill();
       }
 
       ctx.fillStyle = v.rewardNotice ? 'rgba(61, 51, 37, 0.55)' : '#b4571a';
-      ctx.font = Draw.font(14, 'bold');
-      ctx.fillText(v.rewardText, rr.x + rr.w / 2 + (v.rewardNotice ? 0 : 8), rcy + 1);
+      ctx.font = Draw.font(m.rewardFont, 'bold');
+      ctx.fillText(v.rewardText, rr.x + rr.w / 2 + (v.rewardNotice ? 0 : 8 * s), rcy + 1);
     } else if (v.rewardUsed) {
       ctx.fillStyle = 'rgba(61, 51, 37, 0.4)';
-      ctx.font = Draw.font(13, 'normal');
-      ctx.fillText('金币已翻倍', w / 2, L.reward.y + L.reward.h / 2);
+      ctx.font = Draw.font(m.labelFont, 'normal');
+      ctx.fillText('金币已翻倍', w / 2, m.rewardY + m.rewardH / 2);
     }
 
     // 按钮
@@ -773,6 +795,7 @@
     drawPropBar: drawPropBar,
     drawShop: drawShop,
     drawPause: drawPause,
+    overMetrics: overMetrics,
     drawOver: drawOver
   };
 })(typeof GameGlobal !== 'undefined' ? GameGlobal : window);

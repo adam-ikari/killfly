@@ -340,9 +340,38 @@
         var savedState = KillFly.state;
         KillFly.state = 'shop';
         KillFly.draw();
+        KillFly.state = 'over';
+        KillFly.draw();
         KillFly.state = savedState;
       });
       KillFly._shopGeo = null;
+
+      // ---- 场景 11c:结算面板在矮窗口里文字不重叠 ----
+      [[390, 844], [320, 568], [844, 320], [640, 300]].forEach(function (sz) {
+        var L = null;
+        var m = null;
+        withSize(sz[0], sz[1], function () {
+          L = KillFly.overLayout();
+          m = UI.overMetrics(L.panel.y, L.replay.y);
+        });
+        var items = [
+          ['标题', m.titleY, m.titleFont],
+          ['徽章', m.badgeY, m.badgeH],
+          ['大分数', m.scoreY, m.scoreFont],
+          ['最高分', m.bestY, m.metaFont],
+          ['命中', m.hitsY, m.metaFont],
+          ['金币', m.coinsY, m.coinsFont],
+          ['奖励', m.rewardY + m.rewardH / 2, m.rewardH],
+          ['按钮', L.replay.y + L.replay.h / 2, L.replay.h]
+        ];
+        var tag = sz[0] + 'x' + sz[1];
+        assert(L.panel.y >= 0 && L.panel.y + L.panel.h <= sz[1], tag + ' 结算面板放得下');
+        for (var i = 1; i < items.length; i++) {
+          var prevBottom = items[i - 1][1] + items[i - 1][2] / 2;
+          var top = items[i][1] - items[i][2] / 2;
+          assert(top >= prevBottom, tag + ' ' + items[i - 1][0] + '/' + items[i][0] + ' 不重叠 (' + Math.round(prevBottom) + ' <= ' + Math.round(top) + ')');
+        }
+      });
 
       // ---- 场景 12:窗口尺寸变化后的画布适配 ----
       // 画布的显示尺寸必须和游戏使用的逻辑尺寸一致:用 100vw/100vh 时,
