@@ -123,6 +123,15 @@
       assert(probe.hitTest(200 + 30, 400, 16), '拍面半径计入命中(30px 内命中)');
       assert(!probe.hitTest(200 + 60, 400, 16), '拍面半径之外不命中');
 
+      // 苍蝇避开底部道具栏,否则点它只会先点到道具按钮。
+      KillFly.spawn();
+      var spawned = KillFly.flies[KillFly.flies.length - 1];
+      spawned.y = Platform.getHeight() - 5;
+      spawned.vy = 600;
+      spawned.update(1 / 60);
+      var propTop = KillFly.propRects()[0].y;
+      assert(spawned.y < propTop, '苍蝇不会钻进道具栏 (' + Math.round(spawned.y) + ' < ' + Math.round(propTop) + ')');
+
       // ---- 场景 2b:近失惊飞(苍蝇的灵敏) ----
       advance(0.05);
       for (var wt = 0; wt < 120 && !KillFly.flies.length; wt++) advance(1 / 60);

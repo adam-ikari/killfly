@@ -279,17 +279,21 @@
     var w = Platform.getWidth();
     var h = Platform.getHeight();
     var top = Platform.safeTop + 118;
+    // 底部道具栏占一条,苍蝇的活动范围和生成位置都避开它,
+    // 否则想拍按钮后面的苍蝇会先点到按钮、白白用掉道具。
+    var bottomPad = 96 + Platform.safeBottom;
     var golden = Math.random() < 0.07 + progress * 0.05;
 
     var x = 36 + Math.random() * (w - 72);
-    var y = top + Math.random() * Math.max(40, h - top - 40);
+    var y = top + Math.random() * Math.max(40, h - top - bottomPad - 40);
 
     this.flies.push(new Fly(x, y, {
       size: golden ? 13 : 15 + Math.random() * 6,
       speed: lerp(55, 150, progress) * (golden ? 1.45 : 1),
       life: lerp(5.5, 3.2, progress) * (golden ? 0.7 : 1),
       golden: golden,
-      minY: top
+      minY: top,
+      bottomPad: bottomPad
     }));
 
     this.spawnTimer = lerp(0.78, 0.3, progress) * (0.62 + Math.random() * 0.76);

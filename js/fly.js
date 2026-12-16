@@ -15,6 +15,8 @@
     this.speed = opts.speed || 70;
     this.life = opts.life == null ? 6 : opts.life;
     this.minY = opts.minY || 0;
+    // 底部留出的高度(道具栏等),苍蝇不会飞到这下面去。
+    this.bottomPad = opts.bottomPad || 0;
 
     var a = Math.random() * TAU;
     this.heading = a;
@@ -39,6 +41,8 @@
   Fly.prototype.update = function (dt) {
     var w = root.Platform.getWidth();
     var h = root.Platform.getHeight();
+    // 可活动的最低点:屏幕底部再扣掉道具栏之类的占位。
+    var floorY = Math.max(this.minY + 6, h - 10 - this.bottomPad);
 
     this.age += dt;
     this.spawnT = Math.min(1, this.spawnT + dt * 3);
@@ -95,7 +99,7 @@
       if (this.x < margin) tx = Math.abs(tx) + 24;
       if (this.x > w - margin) tx = -Math.abs(tx) - 24;
       if (this.y < this.minY + margin) ty = Math.abs(ty) + 24;
-      if (this.y > h - margin) ty = -Math.abs(ty) - 24;
+      if (this.y > floorY - margin) ty = -Math.abs(ty) - 24;
 
       var k = Math.min(1, dt * 5 * agility);
       this.vx += (tx - this.vx) * k;
@@ -108,7 +112,7 @@
     }
 
     this.x = clamp(this.x + this.vx * dt, 10, w - 10);
-    this.y = clamp(this.y + this.vy * dt, this.minY + 6, h - 10);
+    this.y = clamp(this.y + this.vy * dt, this.minY + 6, floorY);
   };
 
   // 触摸命中判定:苍蝇本体半径 + 当前苍蝇拍的拍面半径。

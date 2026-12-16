@@ -114,6 +114,21 @@ for (let i = 0; i < 300 && !hitDone; i++) {
 assert(hitDone, '应至少拍中一只苍蝇并得分');
 assert(game.hits >= 1, '命中数应 >= 1');
 
+// 苍蝇不会钻到道具栏按钮下面:否则想拍它,点下去反而会用掉道具。
+const H = global.Platform.getHeight();
+const floorFly = new global.Fly(120, H - 20, { size: 18, speed: 0, bottomPad: 96 });
+floorFly.vy = 400;
+floorFly.update(0.016);
+assert(floorFly.y <= H - 10 - 96, '苍蝇不会落进道具栏,当前 y=' + floorFly.y.toFixed(1));
+
+game.flies.length = 0;
+game.spawn();
+const newFly = game.flies[0];
+newFly.y = H - 20;
+newFly.vy = 400;
+newFly.update(0.016);
+assert(newFly.y <= game.propRects()[0].y - 10, '开局的苍蝇也碰不到道具栏');
+
 // 分数显示值滚动追上真实分数
 assert(game.scoreShown < game.score, '刚得分时显示值还在滚动,落后于真实分数');
 for (let i = 0; i < 60; i++) frame(16);
