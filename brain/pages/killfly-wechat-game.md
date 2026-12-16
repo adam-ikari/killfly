@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T19:41:40"
+updated: "2026-12-16T20:21:00"
 ---
 
 <!-- compiled_truth -->
@@ -176,5 +176,11 @@ updated: "2026-12-16T19:41:40"
 - time: 2026-12-16T19:41:40
   kind: note
   summary: "e2e.sh 端口顺延:默认端口被占用时自动 +1(用 bash /dev/tcp 探测),避免临时服务器起不来、chromium 连到别的服务后只得到空输出。已验证: 18081 被别的目录占用时旧脚本 exit 1、新脚本 ALL PASS"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T20:21:00
+  kind: note
+  summary: "键盘手势解锁音频:keyDown 里和 tap 一样调用 Platform.unlockAudio - 浏览器自动播放策略要求在手势内 resume,之前只用键盘开局时第一声音效可能是哑的。smoke 用 spy 断言每次按键都尝试解锁(变异验证过)"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
