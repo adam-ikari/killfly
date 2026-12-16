@@ -96,6 +96,7 @@ test/                冒烟测试与端到端测试
 - 语法：`for f in game.js js/*.js; do node --check "$f"; done`
 - 逻辑冒烟（无头，假 Canvas / 假 wx）：`node test/smoke.js`
 - 微信分支冒烟（无头，假 wx）：`node test/smoke-wx.js`
+- 确定性模糊（无头，随机状态切换与输入）：`node test/fuzz.js`（`FUZZ_SEED` / `FUZZ_STEPS` 可调）
 - 端到端玩法（无头 Chromium，真实指针事件）：`./test/e2e.sh`
   - 覆盖：开局、拍中、空拍断连击、三种道具、结算、商店购买与装备、存档写入、电蚊拍电弧连锁。
   - 需要本机有 chromium / chrome，脚本会自动起临时静态服务器。

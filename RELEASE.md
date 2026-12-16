@@ -51,6 +51,7 @@
 for f in game.js js/*.js; do node --check "$f"; done
 node test/smoke.js
 node test/smoke-wx.js
+node test/fuzz.js
 ./test/e2e.sh
 ```
 
