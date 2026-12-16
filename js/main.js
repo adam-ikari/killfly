@@ -533,6 +533,12 @@
       return true;
     }
 
+    // 商店里 Esc 等价于左上角的返回按钮。
+    if (key === 'Escape' && this.state === 'shop') {
+      this.state = 'ready';
+      return true;
+    }
+
     if (key === 'p' || key === 'P' || key === 'Escape') {
       if (this.paused) this.resume();
       else this.pause(true);

@@ -105,7 +105,13 @@ game.tap(geo.rows[0].action.x + 5, geo.rows[0].action.y + 5);
 assert(game.propStock.spray === 1, '应买到 1 个喷雾');
 assert(game.coins === 820, '买完喷雾应剩 820 金币,当前 ' + game.coins);
 
-// 返回并开局
+// 返回并开局(先验证 Esc 也能返回)
+assert(game.keyDown('Escape') === true, 'Esc 在商店里被处理');
+assert(game.state === 'ready', 'Esc 从商店返回待机页');
+
+game.tap(game.readyLayout().secondary.x + 10, game.readyLayout().secondary.y + 10);
+assert(game.state === 'shop', '再次进入商店');
+geo = game.shopGeometry();
 game.tap(geo.back.x + 5, geo.back.y + 5);
 assert(game.state === 'ready', '返回后应回到 ready');
 
