@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T17:59:59"
+updated: "2026-12-16T18:10:09"
 ---
 
 <!-- compiled_truth -->
@@ -128,5 +128,11 @@ updated: "2026-12-16T17:59:59"
 - time: 2026-12-16T17:59:59
   kind: note
   summary: "开始页矮屏适配:readyLayout 输出标题/副标题/最高分位置,按钮区整摞在矮屏(横屏 568x320)里上移到 h-179 以内,最高分一行不再被切出屏幕;标题与副标题跟着压缩,不压商店按钮。e2e 新增四种尺寸的开始页布局断言"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T18:10:09
+  kind: note
+  summary: "激励视频回调带失败原因:showReward 的 cb(ok, reason),onClose 没看完给 'skipped',加载/播放失败给 'error'; 结算页据此提示「看完视频才能领取奖励」而不是误报「广告加载失败」。e2e 增加两种提示的文案断言"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
