@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T17:45:19"
+updated: "2026-12-16T17:59:59"
 ---
 
 <!-- compiled_truth -->
@@ -122,5 +122,11 @@ updated: "2026-12-16T17:45:19"
 - time: 2026-12-16T17:45:19
   kind: note
   summary: "结算面板矮屏适配:文字与奖励药丸按内容区高度等比压缩(UI.overMetrics,以按钮上沿为界,360 为基准高度),矮窗口(横屏 844x320、640x300)里大分数不再压住最高分/命中/金币几行;奖励按钮的点击区跟画出来的药丸一致。e2e 新增四种尺寸的相邻元素不重叠断言"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T17:59:59
+  kind: note
+  summary: "开始页矮屏适配:readyLayout 输出标题/副标题/最高分位置,按钮区整摞在矮屏(横屏 568x320)里上移到 h-179 以内,最高分一行不再被切出屏幕;标题与副标题跟着压缩,不压商店按钮。e2e 新增四种尺寸的开始页布局断言"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
