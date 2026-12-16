@@ -271,6 +271,10 @@
       assert(bannerCalls === 1, '首局结束后显示横幅');
       KillFly.gamesPlayed = savedGames;
       Ads.showBanner = savedShowBanner;
+
+      // ---- 场景 10:转发文案 ----
+      var share = KillFly.shareMessage();
+      assert(share.title.indexOf(String(KillFly.best)) >= 0, '转发文案带上最高分 (' + share.title + ')');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

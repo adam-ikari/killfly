@@ -114,6 +114,20 @@ for (let i = 0; i < 300 && !hitDone; i++) {
 assert(hitDone, '应至少拍中一只苍蝇并得分');
 assert(game.hits >= 1, '命中数应 >= 1');
 
+// 分数显示值滚动追上真实分数
+assert(game.scoreShown < game.score, '刚得分时显示值还在滚动,落后于真实分数');
+for (let i = 0; i < 60; i++) frame(16);
+assert(game.scoreShown === game.score, '跑一会儿后显示值追上真实分数');
+
+// 切后台暂停 / 回前台恢复
+game.setPaused(false);
+assert(game.paused === null, '前台时没有暂停标记');
+game.setPaused(true);
+assert(game.paused && game.paused.state === 'playing', '切后台时记下游戏状态');
+game.setPaused(false);
+assert(game.paused === null, '回前台清除暂停标记');
+assert(game.state === 'playing', '回前台后游戏继续');
+
 // 用喷雾
 frame(16);
 const sprayRect = game.propRects()[0];

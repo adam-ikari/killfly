@@ -252,11 +252,11 @@
     ctx.save();
     ctx.textBaseline = 'top';
 
-    // 分数
+    // 分数(显示值带滚动动画)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#3d3325';
     ctx.font = Draw.font(38, 'bold');
-    ctx.fillText(String(v.score), 20, top - 6);
+    ctx.fillText(String(Math.round(v.scoreShown)), 20, top - 6);
 
     // 连击
     if (v.combo >= 2) {
@@ -266,7 +266,14 @@
       ctx.scale(s, s);
       ctx.fillStyle = '#e8621d';
       ctx.font = Draw.font(16, 'bold');
-      ctx.fillText('连击 ×' + v.mult, 0, 0);
+      var label = '连击 ×' + v.mult;
+      ctx.fillText(label, 0, 0);
+      if (v.mult < 5) {
+        var lw2 = textWidth(ctx, label);
+        ctx.fillStyle = 'rgba(232, 98, 29, 0.45)';
+        ctx.font = Draw.font(11, 'normal');
+        ctx.fillText(v.mult * 3 - v.combo + ' 只后升档', lw2 + 8, 4);
+      }
       ctx.restore();
     }
 

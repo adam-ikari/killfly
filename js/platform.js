@@ -71,6 +71,31 @@
 
   var memory = {};
 
+  // ---- 切后台 / 分享 ----
+
+  var visibilityHandlers = [];
+
+  function emitVisibility(visible) {
+    for (var i = 0; i < visibilityHandlers.length; i++) visibilityHandlers[i](visible);
+  }
+
+  if (isWeChat) {
+    if (wx.onHide) wx.onHide(function () { emitVisibility(false); });
+    if (wx.onShow) wx.onShow(function () { emitVisibility(true); });
+  } else if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { emitVisibility(!document.hidden); });
+  }
+
+  var shareProvider = null;
+
+  if (isWeChat && wx.onShareAppMessage) {
+    // 右上角菜单 / 转发卡片都用游戏层给的文案。
+    wx.onShareAppMessage(function () {
+      return shareProvider ? shareProvider() : { title: '打苍蝇' };
+    });
+    if (wx.showShareMenu) wx.showShareMenu({ withShareTicket: false, menus: ['shareAppMessage', 'shareTimeline'] });
+  }
+
   function getStorage(key) {
     try {
       if (isWeChat) {
@@ -196,6 +221,10 @@
     getWidth: function () { return width; },
     getHeight: function () { return height; },
     onTap: function (fn) { tapHandlers.push(fn); },
+    // 切后台(false)/ 回前台(true)。
+    onVisibility: function (fn) { visibilityHandlers.push(fn); },
+    // 注册转发文案:返回 { title, imageUrl? }。
+    onShare: function (fn) { shareProvider = fn; },
     getStorage: getStorage,
     setStorage: setStorage,
     vibrate: vibrate,

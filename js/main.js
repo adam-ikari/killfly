@@ -47,12 +47,15 @@
 
   function Game() {
     this.state = 'ready';
+    // 切后台时的状态,回到前台恢复。
+    this.paused = null;
     this.last = Date.now();
     this.t = 0;
     this.flies = [];
     this.decor = [];
     this.effects = new Effects();
     this.score = 0;
+    this.scoreShown = 0;
     this.best = Number(Platform.getStorage('killfly_best')) || 0;
     this.combo = 0;
     this.comboTimer = 0;
@@ -99,6 +102,8 @@
 
     this.loop = this.loop.bind(this);
     Platform.onTap(this.tap.bind(this));
+    Platform.onVisibility(this.setPaused.bind(this));
+    Platform.onShare(this.shareMessage.bind(this));
 
     for (var i = 0; i < 3; i++) this.decor.push(this.makeDecorFly());
 
@@ -140,6 +145,28 @@
       life: Infinity,
       minY: Platform.safeTop + 40
     });
+  };
+
+  // 切后台暂停:记下原状态,回前台继续;待机和商店页无需处理。
+  Game.prototype.setPaused = function (hidden) {
+    if (hidden) {
+      if (this.state === 'playing' && !this.paused) this.paused = { state: 'playing' };
+      return;
+    }
+    // 间隔这么久再回来,多半是在后台待了很久,直接按时间已到结算,避免回来就超时。
+    if (this.paused && this.paused.state === 'playing' && this.state === 'playing' && this.timeLeft > 0) {
+      if (Date.now() - this.last > 30000) this.timeLeft = Math.min(this.timeLeft, 3);
+      this.effects.popup(Platform.getWidth() / 2, Platform.safeTop + 200, '继续!', '#4c7a3a');
+    }
+    this.paused = null;
+    this.last = Date.now();
+  };
+
+  // 微信转发文案:带上最高分,蹭分享者的成绩。
+  Game.prototype.shareMessage = function () {
+    return {
+      title: '打苍蝇:我最高拍了 ' + this.best + ' 分,你能超过吗?'
+    };
   };
 
   Game.prototype.loop = function () {
@@ -190,6 +217,10 @@
       }
       this.comboPop = Math.max(0, this.comboPop - dt * 4);
     }
+
+    // 分数数字滚动追上来,像计数器一样跳。
+    this.scoreShown += (this.score - this.scoreShown) * Math.min(1, dt * 9);
+    if (Math.abs(this.score - this.scoreShown) < 0.6) this.scoreShown = this.score;
 
     if (this.toastMsg) {
       this.toastMsg.life -= dt;
@@ -248,6 +279,7 @@
     this.state = 'playing';
     this.flies.length = 0;
     this.score = 0;
+    this.scoreShown = 0;
     this.hits = 0;
     this.combo = 0;
     this.comboTimer = 0;
@@ -795,6 +827,7 @@
         w: w, h: h,
         safeTop: Platform.safeTop,
         score: this.score,
+        scoreShown: this.scoreShown,
         best: this.best,
         combo: this.combo,
         mult: clamp(1 + Math.floor(this.combo / 3), 1, 5),
