@@ -102,6 +102,7 @@
 
     this.loop = this.loop.bind(this);
     Platform.onTap(this.tap.bind(this));
+    Platform.onKey(this.keyDown.bind(this));
     Platform.onVisibility(this.setPaused.bind(this));
     Platform.onShare(this.shareMessage.bind(this));
 
@@ -147,19 +148,38 @@
     });
   };
 
-  // 切后台暂停:记下原状态,回前台继续;待机和商店页无需处理。
-  Game.prototype.setPaused = function (hidden) {
-    if (hidden) {
-      if (this.state === 'playing' && !this.paused) this.paused = { state: 'playing' };
-      return;
-    }
-    // 间隔这么久再回来,多半是在后台待了很久,直接按时间已到结算,避免回来就超时。
-    if (this.paused && this.paused.state === 'playing' && this.state === 'playing' && this.timeLeft > 0) {
-      if (Date.now() - this.last > 30000) this.timeLeft = Math.min(this.timeLeft, 3);
-      this.effects.popup(Platform.getWidth() / 2, Platform.safeTop + 200, '继续!', '#4c7a3a');
-    }
+  // 暂停:真正停下 update,画面停在原处,draw 时叠一层「已暂停」。
+  // manual 为 true(按 P / Esc)时,切后台回来不会自动继续。
+  Game.prototype.pause = function (manual) {
+    if (this.state !== 'playing' || this.paused) return false;
+    this.paused = { state: 'playing', manual: !!manual, since: Date.now() };
+    return true;
+  };
+
+  Game.prototype.resume = function () {
+    if (!this.paused) return false;
     this.paused = null;
     this.last = Date.now();
+    return true;
+  };
+
+  // 切后台 / 回前台:visible=false 表示离开,true 表示回来。
+  // 手动暂停(P / Esc)不会被切后台回来打断,等玩家自己点继续。
+  Game.prototype.setPaused = function (visible) {
+    if (!visible) {
+      this.pause(false);
+      return;
+    }
+    if (!this.paused || this.paused.manual) return;
+
+    var away = Date.now() - this.paused.since;
+    var wasPlaying = this.paused.state === 'playing';
+    this.resume();
+
+    if (wasPlaying && this.state === 'playing') {
+      if (away > 30000 && this.timeLeft > 0) this.timeLeft = Math.min(this.timeLeft, 3);
+      this.effects.popup(Platform.getWidth() / 2, Platform.safeTop + 200, '继续!', '#4c7a3a');
+    }
   };
 
   // 微信转发文案:带上最高分,蹭分享者的成绩。
@@ -182,6 +202,9 @@
   };
 
   Game.prototype.update = function (dt) {
+    // 暂停时整个世界冻结:倒计时、苍蝇、特效都不走。
+    if (this.paused) return;
+
     var i;
 
     if (this.state === 'ready' || this.state === 'shop') {
@@ -424,6 +447,12 @@
   Game.prototype.tap = function (x, y) {
     Platform.unlockAudio();
 
+    // 暂停中:第一下只负责继续,不拍苍蝇也不点道具。
+    if (this.paused) {
+      this.resume();
+      return;
+    }
+
     if (this.state === 'ready') {
       var rl = this.readyLayout();
       if (hitRect(rl.secondary, x, y)) this.openShop();
@@ -464,6 +493,37 @@
     }
 
     this.swat(x, y);
+  };
+
+  // 网页版键盘:空格 / 回车开始或重开,P / Esc 暂停或继续。
+  Game.prototype.keyDown = function (key, e) {
+    // 长按只算一次,避免暂停/继续来回跳。
+    if (e && e.repeat) return true;
+
+    if (key === 'p' || key === 'P' || key === 'Escape') {
+      if (this.paused) this.resume();
+      else this.pause(true);
+      return true;
+    }
+
+    if (key === ' ' || key === 'Spacebar' || key === 'Enter') {
+      if (this.paused) {
+        this.resume();
+        return true;
+      }
+      if (this.state === 'ready') {
+        this.start();
+        return true;
+      }
+      // 结算页保留 0.5 秒防误触,和点面板空白处一致。
+      if (this.state === 'over' && this.t - this.overAt > 0.5) {
+        Ads.showInterstitial();
+        this.start();
+        return true;
+      }
+    }
+
+    return false;
   };
 
   // ---- 拍苍蝇 ----
@@ -869,6 +929,10 @@
         rewardUsed: this.rewardedThisRun,
         layout: this.overLayout()
       });
+    }
+
+    if (this.paused) {
+      UI.drawPause(ctx, { w: w, h: h, keyHint: !Platform.isWeChat });
     }
   };
 

@@ -120,12 +120,27 @@ for (let i = 0; i < 60; i++) frame(16);
 assert(game.scoreShown === game.score, '跑一会儿后显示值追上真实分数');
 
 // 切后台暂停 / 回前台恢复
-game.setPaused(false);
-assert(game.paused === null, '前台时没有暂停标记');
 game.setPaused(true);
-assert(game.paused && game.paused.state === 'playing', '切后台时记下游戏状态');
+assert(game.paused === null, '前台时没有暂停标记');
 game.setPaused(false);
-assert(game.paused === null, '回前台清除暂停标记');
+assert(game.paused && game.paused.state === 'playing', '切后台时记下游戏状态');
+
+// 暂停期间世界冻结,点击只负责继续
+const pauseTime = game.timeLeft;
+const pauseScore = game.score;
+for (let i = 0; i < 30; i++) frame(16);
+assert(game.timeLeft === pauseTime, '暂停期间倒计时不走');
+game.tap(195, 300);
+assert(game.paused === null, '点击后继续');
+assert(game.score === pauseScore, '点继续的那一下不拍苍蝇');
+frame(16);
+assert(game.timeLeft < pauseTime, '继续后倒计时恢复');
+
+// 离开超过 30 秒:回来后剩余时间压到 3 秒
+game.setPaused(false);
+frame(31000);
+game.setPaused(true);
+assert(game.timeLeft <= 3, '离开太久回来只剩 3 秒,当前 ' + game.timeLeft.toFixed(1));
 assert(game.state === 'playing', '回前台后游戏继续');
 
 // 用喷雾
@@ -155,6 +170,16 @@ assert(game.best >= game.score, '最高分应更新');
 const overLayout = game.overLayout();
 game.tap(overLayout.shop.x + 5, overLayout.shop.y + 5);
 assert(game.state === 'shop', '结算页商店按钮应生效');
+
+// 键盘:空格开局,P 暂停 / 继续
+const back = game.shopGeometry().back;
+game.tap(back.x + 5, back.y + 5);
+assert(game.state === 'ready', '回到待机页');
+assert(game.keyDown(' ') === true, '空格在待机页被处理');
+assert(game.state === 'playing', '空格开局');
+assert(game.keyDown('p') === true && !!game.paused, 'P 暂停');
+assert(game.keyDown('p') === true && !game.paused, 'P 继续');
+assert(game.keyDown('x') === false, '无关按键不处理');
 
 if (failures) {
   console.error(failures + ' 项失败');

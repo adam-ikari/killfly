@@ -337,6 +337,33 @@
       KillFly.overAt = KillFly.t - 1;
       click(Platform.getWidth() / 2, Platform.safeTop + 120);
       assert(KillFly.state === 'playing', '过了 0.5 秒点空白处可重开');
+
+      // ---- 场景 14:暂停冻结与键盘 ----
+      advance(0.2);
+      var tPause = KillFly.timeLeft;
+      window.dispatchEvent(new Event('blur'));
+      assert(KillFly.paused && KillFly.paused.state === 'playing', '窗口失焦自动暂停');
+      advance(1);
+      assert(KillFly.timeLeft === tPause, '暂停期间倒计时不走');
+      click(195, 300);
+      assert(KillFly.paused === null, '点击继续');
+      advance(0.1);
+      assert(KillFly.timeLeft < tPause, '继续后倒计时恢复');
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }));
+      assert(!!KillFly.paused, '按 P 暂停');
+      var tKey = KillFly.timeLeft;
+      advance(0.5);
+      assert(KillFly.timeLeft === tKey, '键盘暂停也冻结时间');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      assert(!KillFly.paused, '按 Esc 继续');
+
+      KillFly.timeLeft = 0.01;
+      advance(0.05);
+      assert(KillFly.state === 'over', '第四次结算');
+      KillFly.overAt = KillFly.t - 1;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      assert(KillFly.state === 'playing', '回车在结算页重开一局');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));

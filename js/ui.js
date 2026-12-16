@@ -554,6 +554,37 @@
     ctx.restore();
   }
 
+  // ---- 暂停遮罩 ----
+
+  function drawPause(ctx, v) {
+    var w = v.w;
+    var h = v.h;
+    var cy = h * 0.42;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(40, 28, 14, 0.45)';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = Draw.font(30, 'bold');
+    ctx.fillText('已暂停', w / 2, cy);
+
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.85)';
+    ctx.font = Draw.font(16, 'normal');
+    ctx.fillText('点击继续', w / 2, cy + 42);
+
+    if (v.keyHint) {
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.6)';
+      ctx.font = Draw.font(13, 'normal');
+      ctx.fillText('按 P / 空格 继续', w / 2, cy + 70);
+    }
+
+    ctx.restore();
+  }
+
   // ---- 结算 ----
 
   function drawOver(ctx, v) {
@@ -662,6 +693,7 @@
     drawHUD: drawHUD,
     drawPropBar: drawPropBar,
     drawShop: drawShop,
+    drawPause: drawPause,
     drawOver: drawOver
   };
 })(typeof GameGlobal !== 'undefined' ? GameGlobal : window);

@@ -77,6 +77,22 @@
 
   var memory = {};
 
+  // ---- 键盘(只有网页版有物理键盘) ----
+
+  var keyHandlers = [];
+
+  if (!isWeChat) {
+    window.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var handled = false;
+      for (var i = 0; i < keyHandlers.length; i++) {
+        if (keyHandlers[i](e.key, e)) handled = true;
+      }
+      // 空格、回车这类键按下会滚动页面,游戏处理了就别让它滚。
+      if (handled && e.preventDefault) e.preventDefault();
+    });
+  }
+
   // ---- 切后台 / 分享 ----
 
   var visibilityHandlers = [];
@@ -90,6 +106,9 @@
     if (wx.onShow) wx.onShow(function () { emitVisibility(true); });
   } else if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () { emitVisibility(!document.hidden); });
+    // 切窗口(页面仍可见但失去焦点)不一定触发 visibilitychange,blur/focus 补上。
+    window.addEventListener('blur', function () { emitVisibility(false); });
+    window.addEventListener('focus', function () { emitVisibility(true); });
   }
 
   var shareProvider = null;
@@ -227,6 +246,8 @@
     getWidth: function () { return width; },
     getHeight: function () { return height; },
     onTap: function (fn) { tapHandlers.push(fn); },
+    // 键盘按键(网页版):fn(key, event) 返回 true 表示已处理。
+    onKey: function (fn) { keyHandlers.push(fn); },
     // 切后台(false)/ 回前台(true)。
     onVisibility: function (fn) { visibilityHandlers.push(fn); },
     // 注册转发文案:返回 { title, imageUrl? }。
