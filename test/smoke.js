@@ -226,6 +226,15 @@ game.tap(pauseRect.x + pauseRect.w / 2, pauseRect.y + pauseRect.h / 2);
 assert(game.paused === null, '再点一下继续');
 assert(pauseRect.y + pauseRect.h <= global.Platform.safeTop + 118, '暂停按钮在苍蝇活动区之上');
 
+// 键盘输入也要解锁音频(纯键盘玩家没有点击):浏览器的自动播放策略要求在手势里 resume
+let unlockCalls = 0;
+const realUnlock = global.Platform.unlockAudio;
+global.Platform.unlockAudio = function () { unlockCalls++; };
+game.keyDown('m');
+game.keyDown('m');
+assert(unlockCalls === 2, '每次按键都尝试解锁音频,当前 ' + unlockCalls);
+global.Platform.unlockAudio = realUnlock;
+
 // 复活算同一局:局数只加一次
 const gamesBefore = game.gamesPlayed;
 game.timeLeft = 0.001;

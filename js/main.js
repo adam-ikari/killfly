@@ -528,6 +528,9 @@
     // 长按只算一次,避免暂停/继续来回跳。
     if (e && e.repeat) return true;
 
+    // 键盘也是用户手势:和点击一样顺手解锁音频,否则纯键盘玩家第一声可能是哑的。
+    Platform.unlockAudio();
+
     if (key === 'm' || key === 'M') {
       this.toggleMute();
       return true;
