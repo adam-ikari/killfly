@@ -95,6 +95,10 @@
     var stock = Platform.getStorage('killfly_props');
     this.propStock = (stock && typeof stock === 'object') ? stock : {};
 
+    // 声音开关,默认开;关掉后 platform 层的音效直接不发声。
+    this.muted = !!Platform.getStorage('killfly_muted');
+    Platform.setMuted(this.muted);
+
     this.rewardedThisRun = false;
 
     Ads.init();
@@ -124,6 +128,14 @@
 
   Game.prototype.saveProps = function () {
     Platform.setStorage('killfly_props', this.propStock);
+  };
+
+  // 声音开关:立即生效并记住,下次打开还是这个设置。
+  Game.prototype.toggleMute = function () {
+    this.muted = !this.muted;
+    Platform.setMuted(this.muted);
+    Platform.setStorage('killfly_muted', this.muted);
+    if (!this.muted) Platform.sfx.buy();
   };
 
   // 新玩家先体验:首局结束前不挂横幅广告。
@@ -459,7 +471,8 @@
 
     if (this.state === 'ready') {
       var rl = this.readyLayout();
-      if (hitRect(rl.secondary, x, y)) this.openShop();
+      if (hitRectPad(rl.mute, x, y, 4)) this.toggleMute();
+      else if (hitRect(rl.secondary, x, y)) this.openShop();
       else this.start();
       return;
     }
@@ -503,6 +516,11 @@
   Game.prototype.keyDown = function (key, e) {
     // 长按只算一次,避免暂停/继续来回跳。
     if (e && e.repeat) return true;
+
+    if (key === 'm' || key === 'M') {
+      this.toggleMute();
+      return true;
+    }
 
     if (key === 'p' || key === 'P' || key === 'Escape') {
       if (this.paused) this.resume();
@@ -828,7 +846,9 @@
     // 商店在上(次要),开始游戏在下(主要,更靠近拇指)
     var secondary = { x: (w - bw) / 2, y: h * 0.52, w: bw, h: 50 };
     var primary = { x: (w - bw) / 2, y: secondary.y + secondary.h + 14, w: bw, h: bh };
-    return { primary: primary, secondary: secondary };
+    // 左上角的声音开关,离开始按钮远,误触代价小。
+    var mute = { x: 12, y: Platform.safeTop + 4, w: 44, h: 44 };
+    return { primary: primary, secondary: secondary, mute: mute };
   };
 
   Game.prototype.overLayout = function () {
@@ -909,6 +929,7 @@
         safeTop: Platform.safeTop,
         best: this.best,
         coins: this.coins,
+        muted: this.muted,
         layout: this.readyLayout()
       });
     } else if (this.state === 'shop') {

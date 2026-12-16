@@ -72,6 +72,18 @@ const game = global.KillFly;
 for (let i = 0; i < 10; i++) frame(16);
 assert(game.state === 'ready', '初始状态应为 ready');
 
+// 声音开关:点了就切换并写进存档,不会误开局
+const muteRect = game.readyLayout().mute;
+const mutedBefore = game.muted;
+game.tap(muteRect.x + 5, muteRect.y + 5);
+assert(game.state === 'ready', '点喇叭不会开局');
+assert(game.muted === !mutedBefore, '点喇叭切换静音');
+assert(global.Platform.isMuted() === game.muted, '静音状态同步到平台层');
+assert(global.localStorage.getItem('killfly_muted') === String(game.muted), '静音设置写入存档');
+game.tap(muteRect.x + 5, muteRect.y + 5);
+assert(game.muted === mutedBefore, '再点一次恢复原设置');
+assert(global.Platform.isMuted() === mutedBefore, '平台层也跟着恢复');
+
 // 有钱之后进商店
 game.coins = 1000;
 const readyLayout = game.readyLayout();

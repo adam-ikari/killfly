@@ -156,6 +156,15 @@
   // ---- 合成音效:不依赖任何音频资源文件 ----
   var audio;
   var audioReady = false;
+  var muted = false;
+
+  function setMuted(m) {
+    muted = !!m;
+  }
+
+  function isMuted() {
+    return muted;
+  }
 
   function ensureAudio() {
     if (audioReady) return audio;
@@ -174,6 +183,7 @@
   }
 
   function unlockAudio() {
+    if (muted) return;
     var ac = ensureAudio();
     if (ac && ac.state === 'suspended' && ac.resume) {
       try { ac.resume(); } catch (e) { /* ignore */ }
@@ -181,6 +191,7 @@
   }
 
   function blip(opts) {
+    if (muted) return;
     var ac = ensureAudio();
     if (!ac) return;
     try {
@@ -256,6 +267,8 @@
     setStorage: setStorage,
     vibrate: vibrate,
     unlockAudio: unlockAudio,
+    setMuted: setMuted,
+    isMuted: isMuted,
     sfx: sfx,
     // 离屏画布:主画布之外再调用 wx.createCanvas() 得到的就是离屏画布。
     createCanvas: function (w, h) {

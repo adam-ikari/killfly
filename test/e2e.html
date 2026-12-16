@@ -102,6 +102,17 @@
     try {
       // ---- 场景 1:开局 ----
       assert(KillFly.state === 'ready', '初始状态 ready');
+
+      // ---- 场景 0:声音开关 ----
+      var mute0 = KillFly.muted;
+      var muteR = KillFly.readyLayout().mute;
+      click(muteR.x + 5, muteR.y + 5);
+      assert(KillFly.state === 'ready', '点喇叭不会开局');
+      assert(KillFly.muted === !mute0, '点喇叭切换声音');
+      assert(localStorage.getItem('killfly_muted') === String(KillFly.muted), '声音设置写入本地存档');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'm' }));
+      assert(KillFly.muted === mute0, '按 M 切回');
+
       click(195, 300);
       assert(KillFly.state === 'playing', '点击后进入 playing');
       advance(1.2);

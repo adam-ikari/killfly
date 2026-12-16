@@ -196,6 +196,48 @@
     else iconSlow(ctx, x, y, s);
   }
 
+  // 声音开关:喇叭 + 声波,静音时换成叉。
+  function iconSpeaker(ctx, x, y, s, muted) {
+    var color = muted ? 'rgba(61, 51, 37, 0.35)' : '#8a5a2b';
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 喇叭
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.5, -s * 0.16);
+    ctx.lineTo(-s * 0.26, -s * 0.16);
+    ctx.lineTo(-s * 0.02, -s * 0.42);
+    ctx.lineTo(-s * 0.02, s * 0.42);
+    ctx.lineTo(-s * 0.26, s * 0.16);
+    ctx.lineTo(-s * 0.5, s * 0.16);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, s * 0.08);
+    ctx.lineCap = 'round';
+
+    if (muted) {
+      ctx.beginPath();
+      ctx.moveTo(s * 0.14, -s * 0.15);
+      ctx.lineTo(s * 0.36, s * 0.15);
+      ctx.moveTo(s * 0.36, -s * 0.15);
+      ctx.lineTo(s * 0.14, s * 0.15);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.3, -0.7, 0.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.5, -0.7, 0.7);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   // ---- 开始页 ----
 
   function drawStart(ctx, v) {
@@ -214,6 +256,10 @@
     ctx.fillStyle = '#8a5a2b';
     ctx.fillText(coinText, w - 20, v.safeTop + 26);
     coin(ctx, w - 20 - textWidth(ctx, coinText) - 12, v.safeTop + 26, 8);
+
+    // 声音开关
+    var mr = v.layout.mute;
+    iconSpeaker(ctx, mr.x + mr.w / 2, mr.y + mr.h / 2, 18, v.muted);
 
     // 标题
     ctx.save();
