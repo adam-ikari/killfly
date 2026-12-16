@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T16:01:44"
+updated: "2026-12-16T16:13:11"
 ---
 
 <!-- compiled_truth -->
@@ -92,5 +92,11 @@ updated: "2026-12-16T16:01:44"
 - time: 2026-12-16T16:01:44
   kind: note
   summary: "苍蝇活动范围避开底部道具栏:Fly 新增 bottomPad,活动底线与生成范围都扣掉道具栏高度(96+safeBottom)。原来苍蝇能停在三颗道具按钮正下方,点击先被按钮吃掉,有库存时会白白用掉道具"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T16:13:11
+  kind: note
+  summary: "声音开关:开始页左上角喇叭切换,M 键同效,状态存 killfly_muted。静音由 platform 层统一拦截(blip/unlockAudio 直接返回,连 AudioContext 都不创建),游戏逻辑不感知"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
