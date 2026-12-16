@@ -220,6 +220,20 @@ game.tap(pauseRect.x + pauseRect.w / 2, pauseRect.y + pauseRect.h / 2);
 assert(game.paused === null, '再点一下继续');
 assert(pauseRect.y + pauseRect.h <= global.Platform.safeTop + 118, '暂停按钮在苍蝇活动区之上');
 
+// 复活算同一局:局数只加一次
+const gamesBefore = game.gamesPlayed;
+game.timeLeft = 0.001;
+frame(16);
+assert(game.state === 'over', '时间到结算');
+const gamesAfterFirst = game.gamesPlayed;
+assert(gamesAfterFirst === gamesBefore + 1, '一局结束局数 +1');
+game.revive();
+assert(game.state === 'playing', '复活回到游戏');
+game.timeLeft = 0.001;
+frame(16);
+assert(game.state === 'over', '复活后再次结算');
+assert(game.gamesPlayed === gamesAfterFirst, '复活不重复计局数');
+
 if (failures) {
   console.error(failures + ' 项失败');
   process.exit(1);

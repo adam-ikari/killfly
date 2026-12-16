@@ -358,8 +358,8 @@
     this.overAt = this.t;
     this.rewardedThisRun = false;
 
-    // 首局结束后才开始出横幅广告。
-    this.gamesPlayed += 1;
+    // 首局结束后才开始出横幅广告。复活算同一局,不重复计数。
+    if (!this.revivedThisRun) this.gamesPlayed += 1;
     Platform.setStorage('killfly_games', this.gamesPlayed);
     this.showBannerIfAllowed();
 
@@ -616,6 +616,8 @@
         var dy = other.y - target.y;
         if (dx * dx + dy * dy <= tool.chain * tool.chain) {
           this.flies.splice(j, 1);
+          // 电弧电死的也算拍中,结算的「拍中 N 只」才和击杀数一致。
+          this.hits += 1;
           var cp = (other.golden ? 5 : 1) * mult;
           this.score += cp;
           this.effects.splat(other.x, other.y, other.golden);

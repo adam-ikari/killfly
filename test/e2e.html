@@ -289,9 +289,11 @@
       KillFly.flies.push(new Fly(150, 400, { size: 18, speed: 5 }));
       KillFly.flies.push(new Fly(190, 420, { size: 18, speed: 5 }));
       var chainBefore = KillFly.score;
+      var chainHitsBefore = KillFly.hits;
       click(150, 400);
       assert(KillFly.flies.length === 0, '电弧连锁清掉两只');
       assert(KillFly.score >= chainBefore + 2, '连锁得分 ' + chainBefore + ' -> ' + KillFly.score);
+      assert(KillFly.hits === chainHitsBefore + 2, '电弧电死的也计入拍中数 (' + chainHitsBefore + ' -> ' + KillFly.hits + ')');
       assert(KillFly.effects.bolts.length > 0, '电弧特效已生成');
 
       // ---- 场景 8:多指触控 ----
