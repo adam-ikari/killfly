@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T18:27:38"
+updated: "2026-12-16T18:44:17"
 ---
 
 <!-- compiled_truth -->
@@ -146,5 +146,11 @@ updated: "2026-12-16T18:27:38"
 - time: 2026-12-16T18:27:38
   kind: note
   summary: "计数口径修正:电蚊拍电弧电死的苍蝇也计入 hits(结算「拍中 N 只」与击杀一致);复活后再次结算不再把同一局算成两局。e2e 断言连锁 +2 命中,smoke 断言复活前后 gamesPlayed 只 +1(均做过变异验证)"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T18:44:17
+  kind: note
+  summary: "新增 test/fuzz.js:种子化(Math.random 也替换)的确定性模糊测试,随机点击/按键/暂停/推进/结算,点击偏向当前界面的真实按钮(道具栏、商店行、结算奖励),激励视频随机成功/失败/中途关闭;不变量: 状态合法、暂停标记只在游戏中、数值非负且非 NaN、道具库存非负、苍蝇数量不失控。用变异验证过(去掉商店金币校验,第 28 步报 coins 为负);失败会打印重跑用的 FUZZ_SEED。README/RELEASE 验证清单已加入"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
