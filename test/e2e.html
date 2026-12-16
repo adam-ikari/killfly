@@ -304,6 +304,18 @@
       click(320, 620, 12);
       assert(KillFly.flies.length === 0, '双指同时拍中两只苍蝇');
 
+      // ---- 场景 8b:金色苍蝇 5 倍分 ----
+      KillFly.flies.length = 0;
+      KillFly.combo = 0;
+      KillFly.comboTimer = 0;
+      KillFly.flies.push(new Fly(200, 400, { size: 13, speed: 5, golden: true }));
+      var goldenBefore = KillFly.score;
+      var goldenHits = KillFly.hits;
+      click(200, 400);
+      assert(KillFly.flies.length === 0, '金色苍蝇被拍中');
+      assert(KillFly.score === goldenBefore + 5, '金色苍蝇 5 分 (' + goldenBefore + ' -> ' + KillFly.score + ')');
+      assert(KillFly.hits === goldenHits + 1, '金色苍蝇计入命中');
+
       // ---- 场景 9:横幅广告的展示时机 ----
       var savedShowBanner = Ads.showBanner;
       var bannerCalls = 0;
