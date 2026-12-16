@@ -441,7 +441,8 @@
         this.openShop();
         return;
       }
-      if (this.t - this.overAt > 0.5) {
+      // 「再来一局」按钮立即生效;点面板其他地方保留 0.5 秒防误触。
+      if (hitRect(ol.replay, x, y) || this.t - this.overAt > 0.5) {
         Ads.showInterstitial();
         this.start();
       }

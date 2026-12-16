@@ -319,6 +319,24 @@
       delete window.devicePixelRatio;
       window.dispatchEvent(new Event('resize'));
       assert(canvas.width === Math.round(Platform.getWidth() * Math.min(window.devicePixelRatio || 1, 3)), '恢复像素比后画布也恢复');
+
+      // ---- 场景 13:结算页「再来一局」按钮立即可点 ----
+      KillFly.timeLeft = 0.01;
+      advance(0.05);
+      assert(KillFly.state === 'over', '再次进入结算');
+      var L2 = KillFly.overLayout();
+      click(L2.replay.x + L2.replay.w / 2, L2.replay.y + L2.replay.h / 2);
+      assert(KillFly.state === 'playing', '面板刚出现就点「再来一局」也能开局');
+
+      // 点面板空白处仍保留 0.5 秒防误触
+      KillFly.timeLeft = 0.01;
+      advance(0.05);
+      assert(KillFly.state === 'over', '第三次结算');
+      click(Platform.getWidth() / 2, Platform.safeTop + 120);
+      assert(KillFly.state === 'over', '0.5 秒内点空白处不重开');
+      KillFly.overAt = KillFly.t - 1;
+      click(Platform.getWidth() / 2, Platform.safeTop + 120);
+      assert(KillFly.state === 'playing', '过了 0.5 秒点空白处可重开');
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));
