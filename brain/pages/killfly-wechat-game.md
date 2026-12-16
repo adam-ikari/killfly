@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T19:13:42"
+updated: "2026-12-16T19:41:40"
 ---
 
 <!-- compiled_truth -->
@@ -170,5 +170,11 @@ updated: "2026-12-16T19:13:42"
 - time: 2026-12-16T19:13:42
   kind: note
   summary: "e2e 新增金色苍蝇断言:拍中后消失、得分为 5 × 连击倍率 × 拍子倍率、计入命中数;变异验证过(把 5 改 3 会 FAIL)"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T19:41:40
+  kind: note
+  summary: "e2e.sh 端口顺延:默认端口被占用时自动 +1(用 bash /dev/tcp 探测),避免临时服务器起不来、chromium 连到别的服务后只得到空输出。已验证: 18081 被别的目录占用时旧脚本 exit 1、新脚本 ALL PASS"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
