@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T18:44:17"
+updated: "2026-12-16T18:56:08"
 ---
 
 <!-- compiled_truth -->
@@ -152,5 +152,11 @@ updated: "2026-12-16T18:44:17"
 - time: 2026-12-16T18:44:17
   kind: note
   summary: "新增 test/fuzz.js:种子化(Math.random 也替换)的确定性模糊测试,随机点击/按键/暂停/推进/结算,点击偏向当前界面的真实按钮(道具栏、商店行、结算奖励),激励视频随机成功/失败/中途关闭;不变量: 状态合法、暂停标记只在游戏中、数值非负且非 NaN、道具库存非负、苍蝇数量不失控。用变异验证过(去掉商店金币校验,第 28 步报 coins 为负);失败会打印重跑用的 FUZZ_SEED。README/RELEASE 验证清单已加入"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T18:56:08
+  kind: note
+  summary: "商店里 Esc 等价于返回按钮(回待机页);README 的控制说明补上 Esc 返回与时间条右端的暂停按钮。smoke 覆盖 Esc 返回并做过变异验证"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
