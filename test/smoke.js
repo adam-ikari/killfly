@@ -240,6 +240,24 @@ frame(16);
 assert(game.state === 'over', '复活后再次结算');
 assert(game.gamesPlayed === gamesAfterFirst, '复活不重复计局数');
 
+// 数字键 1/2/3 使用道具
+game.start();
+game.propStock.spray = 1;
+game.spawn();
+game.spawn();
+assert(game.flies.length >= 2, '先放两只苍蝇进来');
+game.keyDown('1');
+assert(game.propStock.spray === 0, '1 键用掉喷雾');
+assert(game.flies.length === 0, '1 键清空全场');
+assert(game.keyDown('2') === true, '2 键即使没库存也响应');
+game.propStock.hourglass = 1;
+const timeBeforeKey = game.timeLeft;
+game.keyDown('2');
+assert(game.propStock.hourglass === 0 && game.timeLeft > timeBeforeKey, '2 键用掉沙漏并加时');
+game.keyDown('p');
+assert(game.keyDown('3') === false && game.propStock.slow === undefined, '暂停时数字键不生效');
+game.keyDown('p');
+
 if (failures) {
   console.error(failures + ' 项失败');
   process.exit(1);

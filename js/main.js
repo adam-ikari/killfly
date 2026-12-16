@@ -539,6 +539,15 @@
       return true;
     }
 
+    // 数字键 1/2/3 对应道具栏的三个道具(网页版键盘操作的补全)。
+    if (key === '1' || key === '2' || key === '3') {
+      if (this.state === 'playing' && !this.paused) {
+        this.useProp(PROPS[Number(key) - 1].id);
+        return true;
+      }
+      return false;
+    }
+
     if (key === 'p' || key === 'P' || key === 'Escape') {
       if (this.paused) this.resume();
       else this.pause(true);
