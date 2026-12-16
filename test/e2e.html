@@ -31,6 +31,22 @@
     };
 
     var canvas = document.querySelector('canvas');
+
+    // 模拟竖屏窄机型(如 320x568)下各界面布局是否放得下。
+    // Platform 在启动时缓存了尺寸,这里临时替换它的尺寸读取函数。
+    function withSize(w, h, fn) {
+      var savedW = Platform.getWidth;
+      var savedH = Platform.getHeight;
+      Platform.getWidth = function () { return w; };
+      Platform.getHeight = function () { return h; };
+      try {
+        fn();
+      } finally {
+        Platform.getWidth = savedW;
+        Platform.getHeight = savedH;
+      }
+    }
+
     function click(x, y, pointerId) {
       canvas.dispatchEvent(new PointerEvent('pointerdown', {
         clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: pointerId || 1, pointerType: 'touch'
@@ -275,6 +291,21 @@
       // ---- 场景 10:转发文案 ----
       var share = KillFly.shareMessage();
       assert(share.title.indexOf(String(KillFly.best)) >= 0, '转发文案带上最高分 (' + share.title + ')');
+
+      // ---- 场景 11:小屏布局(320x568) ----
+      withSize(320, 568, function () {
+        KillFly._shopGeo = null;
+        KillFly._propRects = null;
+        var sg = KillFly.shopGeometry();
+        var last = sg.rows[sg.rows.length - 1].rect;
+        assert(last.y + last.h <= 568, '商店最后一行放得下 (' + Math.round(last.y + last.h) + ' <= 568)');
+        var pr = KillFly.propRects();
+        assert(pr[pr.length - 1].x + pr[pr.length - 1].w <= 320, '道具栏不超出屏幕');
+        var ol = KillFly.overLayout();
+        assert(ol.panel.y >= 0 && ol.panel.y + ol.panel.h <= 568, '结算面板放得下');
+      });
+      KillFly._shopGeo = null;
+      KillFly._propRects = null;
     } catch (e) {
       failures += 1;
       log.push('FAIL threw: ' + (e && e.message) + '\n' + (e && e.stack || ''));
