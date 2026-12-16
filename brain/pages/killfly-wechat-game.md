@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T15:47:48"
+updated: "2026-12-16T16:01:44"
 ---
 
 <!-- compiled_truth -->
@@ -86,5 +86,11 @@ updated: "2026-12-16T15:47:48"
 - time: 2026-12-16T15:47:48
   kind: note
   summary: "网页版真正暂停:update 在暂停时整体冻结(倒计时/苍蝇/特效都不走),点击或 P/Esc/空格继续,空格与回车在待机/结算页开局;窗口失焦(blur)也自动暂停。顺带修正 onVisibility 的语义:platform 一直传 visible,main 却按 hidden 解读,两边相反;统一为 visible 后,离开超 30 秒回来把剩余时间压到 3 秒的规则才真正生效"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T16:01:44
+  kind: note
+  summary: "苍蝇活动范围避开底部道具栏:Fly 新增 bottomPad,活动底线与生成范围都扣掉道具栏高度(96+safeBottom)。原来苍蝇能停在三颗道具按钮正下方,点击先被按钮吃掉,有库存时会白白用掉道具"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
