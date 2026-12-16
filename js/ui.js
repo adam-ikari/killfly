@@ -556,28 +556,43 @@
       ctx.fillStyle = '#fffaf0';
       ctx.fill();
 
+      // 行矮的时候(横屏)只留图标和名称,描述让位。
+      var compact = r.h < 60;
+      var iconSize = Math.min(30, r.h * 0.75);
+      var iconR = Math.min(24, r.h / 2 - 3);
+
       // 图标底盘
       ctx.beginPath();
-      ctx.arc(r.x + 42, r.y + r.h / 2, 24, 0, TAU);
+      ctx.arc(r.x + 42, r.y + r.h / 2, iconR, 0, TAU);
       ctx.fillStyle = e.kind === 'tool' ? 'rgba(138, 90, 43, 0.12)' : 'rgba(90, 130, 70, 0.12)';
       ctx.fill();
 
-      if (e.kind === 'tool') iconSwatter(ctx, r.x + 42, r.y + r.h / 2, 30, e.color, e.id === 'electric');
-      else iconProp(ctx, e.id, r.x + 42, r.y + r.h / 2, 30);
+      if (e.kind === 'tool') iconSwatter(ctx, r.x + 42, r.y + r.h / 2, iconSize, e.color, e.id === 'electric');
+      else iconProp(ctx, e.id, r.x + 42, r.y + r.h / 2, iconSize);
+
+      // 文字区裁到按钮左边,数量再多也不会压到价格按钮上。
+      var textX = r.x + 76;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(textX, r.y, Math.max(20, row.action.x - textX - 8), r.h);
+      ctx.clip();
 
       // 名称
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#3d3325';
-      ctx.font = Draw.font(17, 'bold');
+      ctx.font = Draw.font(compact ? 14 : 17, 'bold');
       var name = e.name;
       if (e.kind === 'prop' && e.count > 0) name += '  ×' + e.count;
-      ctx.fillText(name, r.x + 76, r.y + 28);
+      ctx.fillText(name, textX, compact ? r.y + r.h / 2 : r.y + 28);
 
       // 描述
-      ctx.fillStyle = 'rgba(61, 51, 37, 0.5)';
-      ctx.font = Draw.font(12, 'normal');
-      ctx.fillText(e.desc, r.x + 76, r.y + 51);
+      if (!compact) {
+        ctx.fillStyle = 'rgba(61, 51, 37, 0.5)';
+        ctx.font = Draw.font(12, 'normal');
+        ctx.fillText(e.desc, textX, r.y + 51);
+      }
+      ctx.restore();
 
       drawShopAction(ctx, row.action, e);
     }

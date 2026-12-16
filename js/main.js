@@ -748,14 +748,17 @@
 
     var count = this.shopTab === 'tools' ? TOOLS.length : PROPS.length;
     var rowY = tabY + tabH + 18;
-    var rowH = 78;
     var gap = 10;
+    // 矮屏(横屏手机、小窗口)里把行压扁,保证最后一行不被切掉、还点得到。
+    var avail = h - rowY - 16 - Platform.safeBottom;
+    var rowH = Math.max(32, Math.min(78, (avail - (count - 1) * gap) / count));
 
     for (var i = 0; i < count; i++) {
       var rect = { x: 16, y: rowY + i * (rowH + gap), w: w - 32, h: rowH };
+      var actionH = Math.min(44, rowH - 10);
       geo.rows.push({
         rect: rect,
-        action: { x: rect.x + rect.w - 104, y: rect.y + (rowH - 44) / 2, w: 92, h: 44 }
+        action: { x: rect.x + rect.w - 104, y: rect.y + (rowH - actionH) / 2, w: 92, h: actionH }
       });
     }
 
