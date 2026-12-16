@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T18:10:09"
+updated: "2026-12-16T18:19:06"
 ---
 
 <!-- compiled_truth -->
@@ -134,5 +134,11 @@ updated: "2026-12-16T18:10:09"
 - time: 2026-12-16T18:10:09
   kind: note
   summary: "激励视频回调带失败原因:showReward 的 cb(ok, reason),onClose 没看完给 'skipped',加载/播放失败给 'error'; 结算页据此提示「看完视频才能领取奖励」而不是误报「广告加载失败」。e2e 增加两种提示的文案断言"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T18:19:06
+  kind: note
+  summary: "新增 test/smoke-wx.js:假 wx(createCanvas/getWindowInfo/safeArea/onTouchStart/onHide/onShow/onShareAppMessage/storage)下跑微信分支 - 安全区取值、触摸分发(含双指)、切后台暂停、转发文案、存档读写、无音频上下文不崩。已用变异验证(去掉多指分发该测试会报错)确保不是空跑。README/RELEASE 的验证命令补上这一项"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
