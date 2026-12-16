@@ -45,6 +45,11 @@
     return x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
   }
 
+  // 激励视频失败提示:区分「没看完就关」和「真的加载失败」。
+  function rewardFailText(reason) {
+    return reason === 'skipped' ? '看完视频才能领取奖励' : '广告加载失败,稍后再试';
+  }
+
   function Game() {
     this.state = 'ready';
     // 切后台时的状态,回到前台恢复。
@@ -397,11 +402,11 @@
 
     if (this.canRevive()) {
       Ads.hideBanner();
-      Ads.showReward(function (ok) {
+      Ads.showReward(function (ok, reason) {
         if (ok && !self.revivedThisRun) {
           self.revive();
         } else {
-          if (!ok) self.adNotice = { text: '广告加载失败,稍后再试', life: 2 };
+          if (!ok) self.adNotice = { text: rewardFailText(reason), life: 2 };
           self.showBannerIfAllowed();
         }
       });
@@ -412,9 +417,9 @@
     var bonus = Math.max(1, this.coinsEarned);
 
     Ads.hideBanner();
-    Ads.showReward(function (ok) {
+    Ads.showReward(function (ok, reason) {
       if (!ok) {
-        self.adNotice = { text: '广告加载失败,稍后再试', life: 2 };
+        self.adNotice = { text: rewardFailText(reason), life: 2 };
         self.showBannerIfAllowed();
         return;
       }

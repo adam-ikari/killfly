@@ -213,10 +213,18 @@
       Ads.showReward = function (cb) { cb(true); };
 
       // 广告失败要有提示,不能静默
-      Ads.showReward = function (cb) { cb(false); };
+      Ads.showReward = function (cb) { cb(false, 'error'); };
       var rlFail = KillFly.overLayout();
       click(rlFail.reward.x + 10, rlFail.reward.y + 10);
       assert(KillFly.adNotice && KillFly.state === 'over', '广告失败有提示且不复活');
+      assert(KillFly.adNotice.text.indexOf('加载失败') >= 0, '加载失败提示原文 (' + KillFly.adNotice.text + ')');
+
+      // 中途关掉视频和加载失败要区分提示
+      KillFly.adNotice = null;
+      Ads.showReward = function (cb) { cb(false, 'skipped'); };
+      click(rlFail.reward.x + 10, rlFail.reward.y + 10);
+      assert(KillFly.adNotice && KillFly.adNotice.text.indexOf('看完') >= 0, '中途关闭提示看完才能领奖 (' + (KillFly.adNotice && KillFly.adNotice.text) + ')');
+      assert(KillFly.state === 'over', '中途关闭不复活');
 
       Ads.showReward = function (cb) { cb(true); };
 

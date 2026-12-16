@@ -84,7 +84,8 @@
           lastInterstitial = Date.now();
           var cb = rewardCallback;
           rewardCallback = null;
-          if (cb) cb(ok);
+          // 第二个参数让调用方区分「没看完就关了」和「广告加载失败」。
+          if (cb) cb(ok, ok ? null : 'skipped');
         });
 
         rewarded.onError(function (err) { warn('rewarded', err); });
@@ -125,10 +126,10 @@
     return !!rewarded;
   };
 
-  // 看激励视频,cb(是否看完)。
+  // 看激励视频,cb(是否看完, 失败原因 'skipped' | 'error')。
   Ads.showReward = function (cb) {
     if (!rewarded) {
-      if (cb) cb(false);
+      if (cb) cb(false, 'error');
       return;
     }
 
@@ -142,13 +143,13 @@
         }).catch(function (err) {
           warn('rewarded show', err);
           rewardCallback = null;
-          if (cb) cb(false);
+          if (cb) cb(false, 'error');
         });
       });
     } catch (e) {
       warn('rewarded show', e);
       rewardCallback = null;
-      if (cb) cb(false);
+      if (cb) cb(false, 'error');
     }
   };
 
