@@ -242,7 +242,6 @@
 
   function drawStart(ctx, v) {
     var w = v.w;
-    var h = v.h;
     var cx = w / 2;
 
     ctx.save();
@@ -263,11 +262,11 @@
 
     // 标题
     ctx.save();
-    ctx.translate(cx, h * 0.24);
+    ctx.translate(cx, v.layout.titleY);
     ctx.rotate(-0.04);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#3d3325';
-    ctx.font = Draw.font(Math.min(64, w * 0.17), 'bold');
+    ctx.font = Draw.font(v.layout.titleFont, 'bold');
     ctx.fillText('打苍蝇', 0, 0);
     ctx.restore();
 
@@ -275,7 +274,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(61, 51, 37, 0.6)';
     ctx.font = Draw.font(17, 'normal');
-    ctx.fillText('60 秒,看看你能拍中多少只', cx, h * 0.24 + 54);
+    ctx.fillText('60 秒,看看你能拍中多少只', cx, v.layout.subtitleY);
 
     // 按钮
     drawButton(ctx, v.layout.primary, '开始游戏');
@@ -284,7 +283,7 @@
     // 最高分
     ctx.fillStyle = 'rgba(61, 51, 37, 0.5)';
     ctx.font = Draw.font(15, 'normal');
-    ctx.fillText('最高分 ' + v.best, cx, v.layout.primary.y + v.layout.primary.h + 30);
+    ctx.fillText('最高分 ' + v.best, cx, v.layout.bestY);
 
     ctx.restore();
   }

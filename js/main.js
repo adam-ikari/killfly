@@ -866,12 +866,30 @@
     var h = Platform.getHeight();
     var bw = Math.min(260, w - 96);
     var bh = 62;
-    // 商店在上(次要),开始游戏在下(主要,更靠近拇指)
-    var secondary = { x: (w - bw) / 2, y: h * 0.52, w: bw, h: 50 };
+    // 商店在上(次要),开始游戏在下(主要,更靠近拇指)。
+    // 矮屏(横屏手机、小窗口)里整摞内容上移:按钮、最高分一行都不能被切掉。
+    var secondary = {
+      x: (w - bw) / 2,
+      y: Math.min(h * 0.52, h - Platform.safeBottom - 179),
+      w: bw,
+      h: 50
+    };
     var primary = { x: (w - bw) / 2, y: secondary.y + secondary.h + 14, w: bw, h: bh };
     // 左上角的声音开关,离开始按钮远,误触代价小。
     var mute = { x: 12, y: Platform.safeTop + 4, w: 44, h: 44 };
-    return { primary: primary, secondary: secondary, mute: mute };
+
+    var titleFont = Math.min(64, w * 0.17);
+    var titleY = Math.min(h * 0.24, secondary.y - 70);
+
+    return {
+      primary: primary,
+      secondary: secondary,
+      mute: mute,
+      titleY: titleY,
+      titleFont: titleFont,
+      subtitleY: titleY + 54,
+      bestY: primary.y + primary.h + 30
+    };
   };
 
   Game.prototype.overLayout = function () {

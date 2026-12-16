@@ -373,6 +373,19 @@
         }
       });
 
+      // ---- 场景 11d:开始页在矮窗口里放得下(横屏 iPhone SE 568x320) ----
+      [[390, 844], [320, 568], [568, 320], [844, 320]].forEach(function (sz) {
+        var L = null;
+        withSize(sz[0], sz[1], function () {
+          L = KillFly.readyLayout();
+        });
+        var tag = sz[0] + 'x' + sz[1];
+        assert(L.bestY + 8 <= sz[1], tag + ' 最高分一行不被切掉 (' + Math.round(L.bestY) + ' <= ' + (sz[1] - 8) + ')');
+        assert(L.subtitleY + 9 <= L.secondary.y, tag + ' 副标题不压商店按钮 (' + Math.round(L.subtitleY) + ')');
+        assert(L.titleY - L.titleFont / 2 >= 0, tag + ' 标题不出屏');
+        assert(L.primary.y + L.primary.h <= L.bestY, tag + ' 按钮在最高分之上');
+      });
+
       // ---- 场景 12:窗口尺寸变化后的画布适配 ----
       // 画布的显示尺寸必须和游戏使用的逻辑尺寸一致:用 100vw/100vh 时,
       // 手机浏览器地址栏伸缩会让 100vh ≠ innerHeight,画面被拉伸、点击错位。
