@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-10T21:22:34"
+updated: "2026-12-16T12:36:31"
 ---
 
 <!-- compiled_truth -->
@@ -69,4 +69,10 @@ updated: "2026-12-10T21:22:34"
   kind: note
   summary: "广告细节:首局结束前不出横幅;激励视频结束后 90 秒内跳过插屏;激励视频失败在结算页提示「广告加载失败,稍后再试」并可直接重试"
   source: session 2026-12-10
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T12:36:31
+  kind: note
+  summary: "上线准备:新增 RELEASE.md(资质/审核/流量主广告位/网页部署清单);新增分数滚动+连击升档提示、切后台暂停(离开超 30 秒回来剩余时间压到 3 秒)、微信转发文案(带最高分)"
+  source: session 2026-12-16
   affects: [killfly-wechat-game]
