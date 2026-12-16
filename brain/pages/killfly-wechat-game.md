@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [game, wechat, canvas]
 created: "2026-12-09T22:46:09"
-updated: "2026-12-16T17:27:12"
+updated: "2026-12-16T17:45:19"
 ---
 
 <!-- compiled_truth -->
@@ -116,5 +116,11 @@ updated: "2026-12-16T17:27:12"
 - time: 2026-12-16T17:27:12
   kind: note
   summary: "HUD 加暂停按钮:时间条右端一颗圆形按钮(时间条相应缩短),点击暂停/继续,是触摸设备上唯一主动暂停入口;按钮位于苍蝇活动区之上,不会抢拍苍蝇的点击。smoke 与 e2e 新增按钮暂停、冻结时间、继续断言"
+  source: session 2026-12-16
+  affects: [killfly-wechat-game]
+
+- time: 2026-12-16T17:45:19
+  kind: note
+  summary: "结算面板矮屏适配:文字与奖励药丸按内容区高度等比压缩(UI.overMetrics,以按钮上沿为界,360 为基准高度),矮窗口(横屏 844x320、640x300)里大分数不再压住最高分/命中/金币几行;奖励按钮的点击区跟画出来的药丸一致。e2e 新增四种尺寸的相邻元素不重叠断言"
   source: session 2026-12-16
   affects: [killfly-wechat-game]
